@@ -512,7 +512,12 @@ function excluirCadastro(cardId, cod) {
 // Carregar cadastros salvos ao abrir a página
 function carregarCadastros() {
   const cadastros = getCadastros();
-  cadastros.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco));
+  if (cadastros.length > 0) {
+    cadastros.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco));
+  } else if (typeof sendPrompt === 'function') {
+    document.getElementById('lista-cadastrados').innerHTML = '<p style="color:var(--accent);text-align:center;padding:16px;font-size:13px">🔍 Buscando cadastros no banco de dados...</p>';
+    sendPrompt('CARREGAR CADASTROS PIEZO — BUSCAR NO GOOGLE SHEETS\nBuscar todos os injetores cadastrados na aba "Cadastro Injetores" da planilha e listar: Código Bosch, Tipo CRI3, Veículo, Motor, Código OEM, Ponteira, Disco da Ponteira, Data Cadastro.');
+  }
 }
 carregarCadastros();
 
@@ -707,7 +712,13 @@ function excluirTeste(cardId) {
 }
 
 function carregarTestes() {
-  getTestesStorage().reverse().forEach(t => adicionarCardTeste(t, false));
+  const testes = getTestesStorage();
+  if (testes.length > 0) {
+    testes.reverse().forEach(t => adicionarCardTeste(t, false));
+  } else if (typeof sendPrompt === 'function') {
+    document.getElementById('lista-testes').innerHTML = '<p style="color:var(--accent);text-align:center;padding:16px;font-size:13px">🔍 Buscando testes no banco de dados...</p>';
+    sendPrompt('CARREGAR TESTES PIEZO — BUSCAR NO GOOGLE SHEETS\nBuscar todos os testes de bancada na aba "Testes de Bancada" da planilha e listar os dados de cada teste: Código Bosch, Bancada, valores elétricos, regulagem mecânica, resultados e codificação.');
+  }
 }
 carregarTestes()
 
