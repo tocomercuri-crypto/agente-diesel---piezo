@@ -91,9 +91,10 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 .status.info{background:rgba(45,122,246,0.1);border:1px solid rgba(45,122,246,0.3);color:var(--accent)}
 
 /* CONSULTA */
-.search-box{display:flex;gap:8px;margin-bottom:16px}
-.search-box input{flex:1}
-.search-box .btn{width:auto;padding:10px 20px}
+.search-box{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.search-box input{flex:1;min-width:0}
+.search-box .btn{width:auto;padding:12px 24px;min-height:48px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(max-width:480px){.search-box{flex-direction:column}.search-box .btn{width:100%}}
 
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
 .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
@@ -328,8 +329,8 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 <div class="panel" id="panel-calco">
   <div class="section-title">Buscar Injetor</div>
   <div class="search-box">
-    <input type="text" id="calco-busca" placeholder="Código Bosch (ex: 0445117084)">
-    <button class="btn btn-primary" onclick="calcularCalco()">Calcular</button>
+    <input type="text" id="calco-busca" placeholder="Código Bosch (ex: 0445117084)" inputmode="numeric">
+    <button class="btn btn-primary" id="btn-calcular">Calcular</button>
   </div>
 
   <div id="calco-resultado"></div>
@@ -747,6 +748,15 @@ document.getElementById('cod-bosch').addEventListener('input', function() {
   this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
 });
 
+// Botão calcular - touch + click
+document.getElementById('btn-calcular').addEventListener('click', function(e) {
+  e.preventDefault();
+  calcularCalco();
+});
+document.getElementById('btn-calcular').addEventListener('touchend', function(e) {
+  e.preventDefault();
+  calcularCalco();
+});
 // Enter na busca calço
 document.getElementById('calco-busca').addEventListener('keydown', e => {
   if (e.key === 'Enter') calcularCalco();
@@ -755,12 +765,27 @@ document.getElementById('calco-busca').addEventListener('keydown', e => {
 function calcularCalco() {
   const cod = getVal('calco-busca');
   if (!cod) { showToast('Digite o código do injetor'); return; }
-  const testes = getTestesStorage().filter(t => t.cod === cod);
-  if (testes.length < 1) {
-    document.getElementById('calco-vazio').innerHTML = '<p style="color:var(--warn)">Nenhum teste encontrado para ' + cod + '</p>';
-    document.getElementById('calco-resultado').innerHTML = '';
+
+  // Primeiro tenta localStorage (mesmo dispositivo)
+  const testesLocal = getTestesStorage().filter(t => t.cod === cod);
+  if (testesLocal.length > 0) {
+    renderCalco(cod, testesLocal);
     return;
   }
+
+  // Se não encontrou no localStorage, pede ao Claude via Google Sheets
+  if (typeof sendPrompt === 'function') {
+    document.getElementById('calco-vazio').innerHTML = '<p style="color:var(--accent)">🔍 Buscando dados no banco de dados...</p>';
+    document.getElementById('calco-resultado').innerHTML = '';
+    sendPrompt('CALÇO IDEAL PIEZO — BUSCAR NO GOOGLE SHEETS: ' + cod + '\nBuscar todos os testes de bancada para o código ' + cod + ' na aba "Testes de Bancada" da planilha e calcular os valores mínimos, máximos e média (calço ideal) de: Capacitância, Resistência, Amperagem, AH/Gap, Mola, Prof. Bico, Calço ML, Fluxo Ponteira, Calço Tucho, Vazão PC, Tempo PC, Vazão Retorno, Vazão Pré, Tempo Pré, Vazão ML, Tempo ML, Vazão CP, Tempo CP.');
+    showToast('Buscando no banco de dados...');
+  } else {
+    document.getElementById('calco-vazio').innerHTML = '<p style="color:var(--warn)">Nenhum teste encontrado localmente para ' + cod + '</p><p style="color:var(--text3);font-size:12px;margin-top:8px">Abra este link no chat do Claude para buscar no banco de dados.</p>';
+    document.getElementById('calco-resultado').innerHTML = '';
+  }
+}
+
+function renderCalco(cod, testes) {
   document.getElementById('calco-vazio').style.display = 'none';
 
   const campos = [
