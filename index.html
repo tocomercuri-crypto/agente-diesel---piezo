@@ -559,17 +559,46 @@ function excluirCadastro(cardId, cod) {
 }
 
 // Carregar cadastros salvos ao abrir a página
+async function syncLocalToDb(tipo) {
+  if (!artDB) return;
+  try {
+    if (tipo === 'cadastros') {
+      const locais = getCadastros();
+      if (locais.length === 0) return;
+      const snap = await artDB.collection("cadastros").get();
+      const dbIds = new Set(snap.docs.filter(d => d.exists).map(d => d.id));
+      for (const c of locais) {
+        if (!dbIds.has(c.cod)) {
+          await artDB.collection("cadastros").doc(c.cod).set(c);
+        }
+      }
+    } else if (tipo === 'testes') {
+      const locais = getTestesStorage();
+      if (locais.length === 0) return;
+      const snap = await artDB.collection("testes").get();
+      const dbHoras = new Set(snap.docs.filter(d => d.exists).map(d => d.data().hora));
+      for (const t of locais) {
+        if (!dbHoras.has(t.hora)) {
+          await artDB.collection("testes").add(t);
+        }
+      }
+    }
+  } catch(e) {}
+}
+
 async function carregarCadastros() {
   // 1. Tenta localStorage
   const cadastros = getCadastros();
   if (cadastros.length > 0) {
     cadastros.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco));
+    // Sincroniza localStorage → Artifact DB (para aparecer em outros dispositivos)
+    syncLocalToDb('cadastros');
     return;
   }
   // 2. Tenta Artifact DB (cross-device)
   const dbCadastros = await dbLoadCadastros();
   if (dbCadastros.length > 0) {
-    saveCadastros(dbCadastros); // sincroniza localStorage
+    saveCadastros(dbCadastros); // sincroniza db → localStorage
     dbCadastros.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco));
     return;
   }
@@ -779,12 +808,14 @@ async function carregarTestes() {
   const testes = getTestesStorage();
   if (testes.length > 0) {
     testes.reverse().forEach(t => adicionarCardTeste(t, false));
+    // Sincroniza localStorage → Artifact DB (para aparecer em outros dispositivos)
+    syncLocalToDb('testes');
     return;
   }
   // 2. Tenta Artifact DB (cross-device)
   const dbTestes = await dbLoadTestes();
   if (dbTestes.length > 0) {
-    salvarTestesStorage(dbTestes); // sincroniza localStorage
+    salvarTestesStorage(dbTestes); // sincroniza db → localStorage
     dbTestes.reverse().forEach(t => adicionarCardTeste(t, false));
     return;
   }
