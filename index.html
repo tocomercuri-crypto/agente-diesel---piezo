@@ -559,28 +559,47 @@ function excluirCadastro(cardId, cod) {
 }
 
 // Carregar cadastros salvos ao abrir a página
-async function syncLocalToDb(tipo) {
+async function sincronizarCompleto(tipo) {
   if (!artDB) return;
   try {
     if (tipo === 'cadastros') {
       const locais = getCadastros();
-      if (locais.length === 0) return;
-      const snap = await artDB.collection("cadastros").get();
-      const dbIds = new Set(snap.docs.filter(d => d.exists).map(d => d.id));
+      const dbCadastros = await dbLoadCadastros();
+      const localCods = new Set(locais.map(c => c.cod));
+      const dbCods = new Set(dbCadastros.map(c => c.cod));
+      // localStorage → db (dados locais que faltam no db)
       for (const c of locais) {
-        if (!dbIds.has(c.cod)) {
-          await artDB.collection("cadastros").doc(c.cod).set(c);
-        }
+        if (!dbCods.has(c.cod)) await artDB.collection("cadastros").doc(c.cod).set(c);
+      }
+      // db → localStorage (dados do db que faltam localmente)
+      let novos = false;
+      for (const c of dbCadastros) {
+        if (!localCods.has(c.cod)) { locais.push(c); novos = true; }
+      }
+      if (novos) {
+        saveCadastros(locais);
+        // Re-renderiza com todos os dados
+        document.getElementById('lista-cadastrados').innerHTML = '';
+        locais.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco));
       }
     } else if (tipo === 'testes') {
       const locais = getTestesStorage();
-      if (locais.length === 0) return;
-      const snap = await artDB.collection("testes").get();
-      const dbHoras = new Set(snap.docs.filter(d => d.exists).map(d => d.data().hora));
+      const dbTestes = await dbLoadTestes();
+      const localHoras = new Set(locais.map(t => t.hora));
+      const dbHoras = new Set(dbTestes.map(t => t.hora));
+      // localStorage → db
       for (const t of locais) {
-        if (!dbHoras.has(t.hora)) {
-          await artDB.collection("testes").add(t);
-        }
+        if (!dbHoras.has(t.hora)) await artDB.collection("testes").add(t);
+      }
+      // db → localStorage
+      let novos = false;
+      for (const t of dbTestes) {
+        if (!localHoras.has(t.hora)) { locais.push(t); novos = true; }
+      }
+      if (novos) {
+        salvarTestesStorage(locais);
+        document.getElementById('lista-testes').innerHTML = '';
+        locais.reverse().forEach(t => adicionarCardTeste(t, false));
       }
     }
   } catch(e) {}
@@ -591,8 +610,8 @@ async function carregarCadastros() {
   const cadastros = getCadastros();
   if (cadastros.length > 0) {
     cadastros.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco));
-    // Sincroniza localStorage → Artifact DB (para aparecer em outros dispositivos)
-    syncLocalToDb('cadastros');
+    // Sincronização bidirecional: localStorage ↔ Artifact DB
+    sincronizarCompleto('cadastros');
     return;
   }
   // 2. Tenta Artifact DB (cross-device)
@@ -808,8 +827,8 @@ async function carregarTestes() {
   const testes = getTestesStorage();
   if (testes.length > 0) {
     testes.reverse().forEach(t => adicionarCardTeste(t, false));
-    // Sincroniza localStorage → Artifact DB (para aparecer em outros dispositivos)
-    syncLocalToDb('testes');
+    // Sincronização bidirecional: localStorage ↔ Artifact DB
+    sincronizarCompleto('testes');
     return;
   }
   // 2. Tenta Artifact DB (cross-device)
