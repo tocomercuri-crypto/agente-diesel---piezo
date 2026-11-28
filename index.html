@@ -1084,16 +1084,60 @@ async function enviarChat() {
   // Bubble de digitando
   const typingBubble = adicionarBubble('assistant typing', '● ● ●');
 
-  // Montar prompt com histórico (últimas 6 mensagens para contexto)
+  // Montar contexto com dados reais dos testes e cadastros
   chatHistory.push({ role: 'user', text: texto });
   if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
 
+  // Buscar dados reais
+  const cadastros = getCadastros();
+  const testes = getTestesStorage();
+
   let prompt = CHAT_SYSTEM + '\n\n';
+
+  // Injetar dados do banco
+  if (cadastros.length > 0) {
+    prompt += 'INJETORES CADASTRADOS NO SISTEMA:\n';
+    for (const c of cadastros) {
+      prompt += `- Código: ${c.cod} | Veículo: ${c.veiculo || '?'} | Motor: ${c.motor || '?'} | Ponteira: ${c.ponteira || '-'} | Disco: ${c.disco || '-'} | Data: ${c.hora || '-'}\n`;
+    }
+    prompt += '\n';
+  }
+
+  if (testes.length > 0) {
+    prompt += 'TESTES DE BANCADA REALIZADOS:\n';
+    for (const t of testes) {
+      let linha = `- Injetor: ${t.cod} | Data: ${t.hora || '-'}`;
+      if (t.capacitancia) linha += ` | Cap: ${t.capacitancia} μF`;
+      if (t.resistencia) linha += ` | Res: ${t.resistencia} kΩ`;
+      if (t.amperagem) linha += ` | Amp: ${t.amperagem} mA`;
+      if (t.ahGap) linha += ` | AH/Gap: ${t.ahGap}`;
+      if (t.mola) linha += ` | Mola: ${t.mola} mm`;
+      if (t.profBico) linha += ` | Prof: ${t.profBico} mm`;
+      if (t.calcoML) linha += ` | Calço ML: ${t.calcoML} mm`;
+      if (t.fluxoPonteira) linha += ` | Fluxo: ${t.fluxoPonteira} ml/min`;
+      if (t.calcoTucho) linha += ` | Tucho: ${t.calcoTucho} mm`;
+      if (t.pcVazao) linha += ` | PC: ${t.pcVazao} mm³/inj`;
+      if (t.pcTempo) linha += ` (${t.pcTempo} μs)`;
+      if (t.retVazao) linha += ` | Ret: ${t.retVazao} ml/min`;
+      if (t.preVazao) linha += ` | Pré: ${t.preVazao} mm³/inj`;
+      if (t.mlVazao) linha += ` | ML: ${t.mlVazao} mm³/inj`;
+      if (t.cpVazao) linha += ` | CP: ${t.cpVazao} mm³/inj`;
+      if (t.codificacao) linha += ` | Codificação: ${t.codificacao}`;
+      if (t.bancada) linha += ` | Bancada: ${t.bancada}`;
+      prompt += linha + '\n';
+    }
+    prompt += '\n';
+  }
+
+  if (cadastros.length === 0 && testes.length === 0) {
+    prompt += 'DADOS: Nenhum injetor cadastrado ou teste realizado ainda neste dispositivo.\n\n';
+  }
+
   prompt += 'HISTÓRICO DA CONVERSA:\n';
   for (const msg of chatHistory) {
     prompt += (msg.role === 'user' ? 'TÉCNICO: ' : 'AGENTE DIESEL: ') + msg.text + '\n';
   }
-  prompt += '\nResponda à última mensagem do técnico de forma direta e útil:';
+  prompt += '\nUse os dados dos testes e cadastros acima para responder de forma precisa. Responda à última mensagem do técnico:';
 
   const btn = document.getElementById('btn-chat-send');
   btn.disabled = true;
