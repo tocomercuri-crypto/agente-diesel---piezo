@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agente Diesel — Injetores Piezo Bosch CRI3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0c1220;--surface:#141c2e;--surface2:#1a2540;--border:#263354;
+  --accent:#2d7af6;--accent-hover:#4a90ff;--accent-dim:#1a3a6e;
+  --text:#e8ecf4;--text2:#8b9bc0;--text3:#5a6b8a;
+  --success:#22c55e;--warn:#f59e0b;--danger:#ef4444;
+  --radius:10px;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#0a1628 0%,#122040 100%);border-bottom:1px solid var(--border);padding:16px 20px;display:flex;align-items:center;gap:14px}
+.header-icon{width:42px;height:42px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.header-icon svg{width:24px;height:24px;fill:white}
+.header h1{font-size:16px;font-weight:700;letter-spacing:0.3px}
+.header p{font-size:11px;color:var(--text2);margin-top:2px;letter-spacing:0.5px;text-transform:uppercase}
+
+/* TABS */
+.tabs{display:flex;gap:0;background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px}
+.tab{padding:14px 20px;font-size:13px;font-weight:600;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;user-select:none}
+.tab:hover{color:var(--text2)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* PANELS */
+.panel{display:none;padding:16px;max-width:600px;margin:0 auto}
+.panel.active{display:block}
+
+/* FORM */
+.section-title{font-size:13px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin:20px 0 12px;display:flex;align-items:center;gap:8px}
+.section-title:first-child{margin-top:4px}
+.section-title::before{content:'';width:3px;height:14px;background:var(--accent);border-radius:2px}
+
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px;letter-spacing:0.3px}
+.field input,.field select,.field textarea{
+  width:100%;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius);color:var(--text);font-size:14px;font-family:inherit;
+  transition:border-color .2s,box-shadow .2s;outline:none
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.field input::placeholder{color:var(--text3)}
+.field select{cursor:pointer;-webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238b9bc0' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center}
+.field textarea{resize:vertical;min-height:60px}
+
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{grid-template-columns:1fr 1fr 1fr}
+
+.test-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.test-block-header{font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.test-block-header::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 24px;border:none;border-radius:var(--radius);font-size:14px;font-weight:600;
+  font-family:inherit;cursor:pointer;transition:all .2s;width:100%
+}
+.btn-primary{background:var(--accent);color:white}
+.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px);box-shadow:0 4px 12px rgba(45,122,246,0.3)}
+.btn-primary:active{transform:translateY(0)}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+.btn-danger:hover{background:var(--danger);color:white}
+
+.btn-card{padding:6px 14px;border:none;border-radius:6px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s}
+.btn-card-edit{background:rgba(45,122,246,0.12);color:var(--accent)}
+.btn-card-edit:hover{background:rgba(45,122,246,0.25)}
+.btn-card-delete{background:rgba(239,68,68,0.1);color:var(--danger)}
+.btn-card-delete:hover{background:rgba(239,68,68,0.25)}
+
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+
+/* STATUS */
+.status{padding:12px 16px;border-radius:var(--radius);font-size:13px;margin:12px 0;display:none;align-items:center;gap:8px}
+.status.show{display:flex}
+.status.success{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:var(--success)}
+.status.error{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--danger)}
+.status.info{background:rgba(45,122,246,0.1);border:1px solid rgba(45,122,246,0.3);color:var(--accent)}
+
+/* CONSULTA */
+.search-box{display:flex;gap:8px;margin-bottom:16px}
+.search-box input{flex:1}
+.search-box .btn{width:auto;padding:10px 20px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.card-title{font-size:15px;font-weight:700}
+.card-badge{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--accent-dim);color:var(--accent)}
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card-item{font-size:12px}
+.card-item .label{color:var(--text3);margin-bottom:2px}
+.card-item .value{color:var(--text);font-weight:500}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty svg{width:48px;height:48px;fill:var(--text3);margin-bottom:12px;opacity:0.5}
+.empty p{font-size:13px;margin-top:8px}
+
+/* QUICK ACTIONS */
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.quick-action{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px;cursor:pointer;transition:all .2s;text-align:center
+}
+.quick-action:hover{border-color:var(--accent);background:var(--surface2)}
+.quick-action .qa-icon{font-size:20px;margin-bottom:6px}
+.quick-action .qa-label{font-size:12px;font-weight:600;color:var(--text2)}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);
+  background:#1e293b;color:white;padding:12px 24px;border-radius:var(--radius);
+  font-size:13px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,0.4);
+  transition:transform .3s ease;z-index:100;border:1px solid var(--border)
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* CALÇO IDEAL TABLE */
+.calco-header{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px;text-align:center}
+.calco-header .calco-cod{font-size:20px;font-weight:700;color:var(--accent)}
+.calco-header .calco-info{font-size:12px;color:var(--text2);margin-top:4px}
+.calco-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;font-size:13px}
+.calco-table th{background:var(--surface2);color:var(--text2);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;padding:10px 12px;text-align:center;border-bottom:1px solid var(--border)}
+.calco-table th:first-child{text-align:left}
+.calco-table td{padding:9px 12px;border-bottom:1px solid rgba(38,51,84,0.4);text-align:center;color:var(--text)}
+.calco-table td:first-child{text-align:left;font-weight:500;color:var(--text2)}
+.calco-table tr:last-child td{border-bottom:none}
+.calco-table .val-min{color:var(--warn)}
+.calco-table .val-max{color:var(--danger)}
+.calco-table .val-media{color:var(--success);font-weight:700}
+.calco-section-row td{background:var(--accent-dim);color:var(--accent) !important;font-weight:700 !important;font-size:12px;text-transform:uppercase;letter-spacing:0.5px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+  </div>
+  <div>
+    <h1>Agente Diesel — Piezo CRI3</h1>
+    <p>Injetores Piezoelétricos Bosch Common Rail</p>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="cadastrar">Cadastrar</div>
+  <div class="tab" data-tab="bancada">Teste de Bancada</div>
+  <div class="tab" data-tab="calco">Calço Ideal</div>
+</div>
+
+<!-- CADASTRAR -->
+<div class="panel active" id="panel-cadastrar">
+  <div id="status-cadastro" class="status"></div>
+
+  <div class="section-title">Identificação do Injetor</div>
+  <div class="field">
+    <label>Código Bosch (ex: 0445117084)</label>
+    <input type="text" id="cod-bosch" placeholder="0445117084" maxlength="13">
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>Veículo</label>
+      <input type="text" id="veiculo" placeholder="VW Amarok 3.0 V6">
+    </div>
+    <div class="field">
+      <label>Motor</label>
+      <input type="text" id="motor" placeholder="DDXC / DFBA">
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>Ponteira (Código Nozzle)</label>
+      <input type="text" id="ponteira" placeholder="ex: DLLA150P2439">
+    </div>
+    <div class="field">
+      <label>Disco da Ponteira (nº)</label>
+      <input type="text" id="disco-ponteira" placeholder="ex: 4">
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="limparCadastro()">Limpar</button>
+    <button class="btn btn-primary" onclick="cadastrar()">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/></svg>
+      Cadastrar Injetor
+    </button>
+  </div>
+
+  <div id="lista-cadastrados" style="margin-top:20px"></div>
+</div>
+
+<!-- TESTE DE BANCADA -->
+<div class="panel" id="panel-bancada">
+  <div id="status-bancada" class="status"></div>
+
+  <div class="section-title">Identificação</div>
+  <div class="field">
+    <label>Código Bosch</label>
+    <input type="text" id="bancada-cod" placeholder="ex: 0445117084">
+  </div>
+
+  <div class="section-title">Valores Elétricos</div>
+  <div class="row">
+    <div class="field">
+      <label>Capacitância (μF)</label>
+      <input type="text" id="capacitancia" placeholder="ex: 3.5" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label>Resistência (kΩ)</label>
+      <input type="text" id="resistencia" placeholder="ex: 176" inputmode="decimal">
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>Amperagem com Carga (mA)</label>
+      <input type="text" id="amperagem-carga" placeholder="ex: 20.5" inputmode="decimal">
+    </div>
+  </div>
+
+  <div class="section-title">Regulagem Mecânica</div>
+  <div class="row">
+    <div class="field">
+      <label>AH / Gap</label>
+      <input type="text" id="ah-gap" placeholder="ex: 0.050" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label>Mola (mm)</label>
+      <input type="text" id="mola" placeholder="ex: 44.5" inputmode="decimal">
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>Profundidade do Bico (mm)</label>
+      <input type="text" id="prof-bico" placeholder="ex: 1.200" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label>Calço de Marcha Lenta (mm)</label>
+      <input type="text" id="arruela" placeholder="ex: 1.50" inputmode="decimal">
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>Fluxo de Ponteira (ml/min @4bar)</label>
+      <input type="text" id="fluxo-ponteira" placeholder="ex: 450" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label>Calço do Tucho (mm)</label>
+      <input type="text" id="calco-tucho" placeholder="ex: 1.20" inputmode="decimal">
+    </div>
+  </div>
+
+  <div class="section-title">Resultados de Teste</div>
+
+  <div class="field" style="margin-bottom:16px">
+    <label>Bancada Utilizada</label>
+    <input type="text" id="bancada-nome" placeholder="ex: EPS 200, Stardex, Hartridge...">
+  </div>
+
+  <div class="test-block">
+    <div class="test-block-header">Plena Carga</div>
+    <div class="row">
+      <div class="field"><label>Vazão (mm³/inj)</label><input type="text" id="pc-vazao" placeholder="ex: 52.3" inputmode="decimal"></div>
+      <div class="field"><label>Tempo Resposta (μs)</label><input type="text" id="pc-tempo" placeholder="ex: 450" inputmode="decimal"></div>
+    </div>
+  </div>
+
+  <div class="test-block">
+    <div class="test-block-header">Retorno</div>
+    <div class="field"><label>Vazão (ml/min)</label><input type="text" id="ret-vazao" placeholder="ex: 35" inputmode="decimal"></div>
+  </div>
+
+  <div class="test-block">
+    <div class="test-block-header">Pré-injeção</div>
+    <div class="row">
+      <div class="field"><label>Vazão (mm³/inj)</label><input type="text" id="pre-vazao" placeholder="ex: 3.2" inputmode="decimal"></div>
+      <div class="field"><label>Tempo Resposta (μs)</label><input type="text" id="pre-tempo" placeholder="ex: 280" inputmode="decimal"></div>
+    </div>
+  </div>
+
+  <div class="test-block">
+    <div class="test-block-header">Marcha Lenta</div>
+    <div class="row">
+      <div class="field"><label>Vazão (mm³/inj)</label><input type="text" id="ml-vazao" placeholder="ex: 8.5" inputmode="decimal"></div>
+      <div class="field"><label>Tempo Resposta (μs)</label><input type="text" id="ml-tempo" placeholder="ex: 520" inputmode="decimal"></div>
+    </div>
+  </div>
+
+  <div class="test-block">
+    <div class="test-block-header">Carga Parcial</div>
+    <div class="row">
+      <div class="field"><label>Vazão (mm³/inj)</label><input type="text" id="cp-vazao" placeholder="ex: 25.0" inputmode="decimal"></div>
+      <div class="field"><label>Tempo Resposta (μs)</label><input type="text" id="cp-tempo" placeholder="ex: 400" inputmode="decimal"></div>
+    </div>
+  </div>
+
+  <div class="section-title">Codificação</div>
+  <div class="field">
+    <label>Codificação (IMA / C2I)</label>
+    <input type="text" id="codificacao" placeholder="ex: IMA code ou C2I">
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="limparBancada()">Limpar</button>
+    <button class="btn btn-primary" onclick="salvarBancada()">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/></svg>
+      Salvar Teste
+    </button>
+  </div>
+
+  <div id="lista-testes" style="margin-top:20px"></div>
+</div>
+
+<!-- CALÇO IDEAL -->
+<div class="panel" id="panel-calco">
+  <div class="section-title">Buscar Injetor</div>
+  <div class="search-box">
+    <input type="text" id="calco-busca" placeholder="Código Bosch (ex: 0445117084)">
+    <button class="btn btn-primary" onclick="calcularCalco()">Calcular</button>
+  </div>
+
+  <div id="calco-resultado"></div>
+
+  <div id="calco-vazio" class="empty">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+    <p>Digite o código do injetor e clique em Calcular</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Tabs
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function showStatus(id, type, msg) {
+  const el = document.getElementById(id);
+  el.className = 'status show ' + type;
+  el.textContent = msg;
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+function getVal(id) { return document.getElementById(id).value.trim(); }
+
+function limparCadastro() {
+  ['cod-bosch','veiculo','motor','ponteira','disco-ponteira'].forEach(id => document.getElementById(id).value = '');
+  showToast('Formulário limpo');
+}
+
+function limparBancada() {
+  ['bancada-cod','bancada-nome','capacitancia','resistencia','amperagem-carga','ah-gap','mola','prof-bico','arruela','fluxo-ponteira','calco-tucho','codificacao',
+   'pc-vazao','pc-tempo','ret-vazao','pre-vazao','pre-tempo',
+   'ml-vazao','ml-tempo','cp-vazao','cp-tempo'
+  ].forEach(id => document.getElementById(id).value = '');
+  showToast('Formulário limpo');
+}
+
+function cadastrar() {
+  const cod = getVal('cod-bosch');
+  if (!cod) {
+    showStatus('status-cadastro', 'error', 'Preencha o Código Bosch');
+    return;
+  }
+
+  let msg = `CADASTRAR INJETOR PIEZO:\n`;
+  msg += `Código Bosch: ${cod}\n`;
+  const veiculo = getVal('veiculo');
+  const motor = getVal('motor');
+  if (veiculo) msg += `Veículo: ${veiculo}\n`;
+  if (motor) msg += `Motor: ${motor}\n`;
+  const ponteira = getVal('ponteira');
+  if (ponteira) msg += `Ponteira: ${ponteira}\n`;
+  const discoPonteira = getVal('disco-ponteira');
+  if (discoPonteira) msg += `Disco da Ponteira: ${discoPonteira}\n`;
+
+  if (typeof sendPrompt === 'function') {
+    sendPrompt(msg);
+    showStatus('status-cadastro', 'success', '✓ Dados enviados — gravando no banco de dados...');
+    showToast('Enviado para gravação');
+  } else {
+    showStatus('status-cadastro', 'info', 'Copie os dados abaixo e cole no chat do Claude');
+    try { navigator.clipboard.writeText(msg); showToast('Dados copiados'); } catch(e) {}
+  }
+
+  const ponteiraCad = getVal('ponteira');
+  const discoCad = getVal('disco-ponteira');
+  adicionarCardCadastro(cod, veiculo, motor, null, true, ponteiraCad, discoCad);
+
+  ['cod-bosch','veiculo','motor','ponteira','disco-ponteira'].forEach(id => document.getElementById(id).value = '');
+}
+
+// --- Persistência dos cadastros ---
+function getCadastros() {
+  try { return JSON.parse(localStorage.getItem('cadastros_piezo') || '[]'); } catch(e) { return []; }
+}
+function saveCadastros(lista) {
+  try { localStorage.setItem('cadastros_piezo', JSON.stringify(lista)); } catch(e) {}
+}
+
+function adicionarCardCadastro(cod, veiculo, motor, hora, salvar, ponteira, disco) {
+  if (!hora) {
+    const agora = new Date();
+    hora = agora.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}) + ' - ' + agora.toLocaleDateString('pt-BR');
+  }
+  const cardId = 'card-' + Date.now() + Math.random().toString(36).slice(2,6);
+
+  if (salvar !== false) {
+    const cadastros = getCadastros();
+    cadastros.unshift({cod, veiculo, motor, ponteira, disco, hora});
+    saveCadastros(cadastros);
+  }
+
+  const lista = document.getElementById('lista-cadastrados');
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = cardId;
+  card.style.borderLeft = '3px solid var(--success)';
+  card.setAttribute('data-cod', cod);
+  card.setAttribute('data-veiculo', veiculo || '');
+  card.setAttribute('data-motor', motor || '');
+  card.setAttribute('data-ponteira', ponteira || '');
+  card.setAttribute('data-disco', disco || '');
+  card.innerHTML = `
+    <div class="card-header">
+      <span class="card-title">${cod}</span>
+      <span class="card-badge" style="background:rgba(34,197,94,0.15);color:var(--success)">✓ Cadastrado</span>
+    </div>
+    <div style="display:flex;gap:16px;font-size:12px;color:var(--text2);margin-bottom:10px">
+      ${veiculo ? '<span>🚗 ' + veiculo + '</span>' : ''}
+      ${motor ? '<span>⚙️ ' + motor + '</span>' : ''}
+      ${ponteira ? '<span>🔩 ' + ponteira + '</span>' : ''}
+      ${disco ? '<span>💿 Disco: ' + disco + '</span>' : ''}
+      <span style="margin-left:auto;color:var(--text3)">🕒 ${hora}</span>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn-card btn-card-edit" onclick="editarCadastro('${cardId}')">
+        ✏️ Editar
+      </button>
+      <button class="btn-card btn-card-delete" onclick="excluirCadastro('${cardId}','${cod}')">
+        🗑️ Excluir
+      </button>
+    </div>
+  `;
+  lista.prepend(card);
+}
+
+function editarCadastro(cardId) {
+  const card = document.getElementById(cardId);
+  const cod = card.getAttribute('data-cod');
+  const veiculo = card.getAttribute('data-veiculo');
+  const motor = card.getAttribute('data-motor');
+  const ponteira = card.getAttribute('data-ponteira');
+  const disco = card.getAttribute('data-disco');
+  document.getElementById('cod-bosch').value = cod;
+  document.getElementById('veiculo').value = veiculo;
+  document.getElementById('motor').value = motor;
+  document.getElementById('ponteira').value = ponteira;
+  document.getElementById('disco-ponteira').value = disco;
+  const cadastros = getCadastros().filter(c => c.cod !== cod);
+  saveCadastros(cadastros);
+  card.remove();
+  showToast('Dados carregados para edição');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function excluirCadastro(cardId, cod) {
+  const card = document.getElementById(cardId);
+  card.style.opacity = '0';
+  card.style.transform = 'translateX(40px)';
+  card.style.transition = 'all 0.3s ease';
+  setTimeout(() => card.remove(), 300);
+  const cadastros = getCadastros().filter(c => c.cod !== cod);
+  saveCadastros(cadastros);
+  if (typeof sendPrompt === 'function') {
+    sendPrompt('EXCLUIR INJETOR PIEZO: ' + cod);
+  }
+  showToast('Injetor ' + cod + ' excluído');
+}
+
+function carregarCadastros() {
+  const cadastros = getCadastros();
+  cadastros.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco));
+}
+carregarCadastros();
+
+function salvarBancada() {
+  const cod = getVal('bancada-cod');
+  if (!cod) {
+    showStatus('status-bancada', 'error', 'Preencha o Código Bosch do injetor');
+    return;
+  }
+
+  let msg = `TESTE DE BANCADA PIEZO:\n`;
+  msg += `Código Bosch: ${cod}\n`;
+  const bancadaNome = getVal('bancada-nome');
+  if (bancadaNome) msg += `Bancada: ${bancadaNome}\n`;
+  const campos = [
+    ['capacitancia', 'Capacitância', 'μF'],
+    ['resistencia', 'Resistência', 'kΩ'],
+    ['amperagem-carga', 'Amperagem c/ Carga', 'mA'],
+    ['ah-gap', 'AH/Gap', ''],
+    ['mola', 'Mola', 'mm'],
+    ['prof-bico', 'Profundidade Bico', 'mm'],
+    ['arruela', 'Calço M. Lenta', 'mm'],
+    ['fluxo-ponteira', 'Fluxo Ponteira @4bar', 'ml/min'],
+    ['calco-tucho', 'Calço do Tucho', 'mm']
+  ];
+  campos.forEach(([id, label, unit]) => {
+    const v = getVal(id);
+    if (v) msg += `${label}: ${v}${unit ? ' ' + unit : ''}\n`;
+  });
+
+  const testes = [
+    ['PLENA CARGA', [['pc-vazao','Vazão','mm³/inj'],['pc-tempo','Tempo Resposta','μs']]],
+    ['RETORNO', [['ret-vazao','Vazão','ml/min']]],
+    ['PRÉ-INJEÇÃO', [['pre-vazao','Vazão','mm³/inj'],['pre-tempo','Tempo Resposta','μs']]],
+    ['MARCHA LENTA', [['ml-vazao','Vazão','mm³/inj'],['ml-tempo','Tempo Resposta','μs']]],
+    ['CARGA PARCIAL', [['cp-vazao','Vazão','mm³/inj'],['cp-tempo','Tempo Resposta','μs']]]
+  ];
+  testes.forEach(([nome, fields]) => {
+    const vals = fields.map(([id,label,unit]) => [label, getVal(id), unit]).filter(([_,v]) => v);
+    if (vals.length) {
+      msg += `--- ${nome} ---\n`;
+      vals.forEach(([label,v,unit]) => msg += `  ${label}: ${v} ${unit}\n`);
+    }
+  });
+
+  const codificacao = getVal('codificacao');
+  if (codificacao) msg += `Codificação: ${codificacao}\n`;
+
+  if (typeof sendPrompt === 'function') {
+    sendPrompt(msg);
+    showStatus('status-bancada', 'success', '✓ Teste enviado — gravando no banco de dados...');
+    showToast('Enviado para gravação');
+  } else {
+    showStatus('status-bancada', 'info', 'Copie os dados abaixo e cole no chat do Claude');
+    try { navigator.clipboard.writeText(msg); showToast('Dados copiados'); } catch(e) {}
+  }
+
+  const testeData = {
+    cod,
+    bancada: bancadaNome,
+    capacitancia: getVal('capacitancia'),
+    resistencia: getVal('resistencia'),
+    amperagem: getVal('amperagem-carga'),
+    ahGap: getVal('ah-gap'),
+    mola: getVal('mola'),
+    profBico: getVal('prof-bico'),
+    calcoML: getVal('arruela'),
+    fluxoPonteira: getVal('fluxo-ponteira'),
+    calcoTucho: getVal('calco-tucho'),
+    pcVazao: getVal('pc-vazao'), pcTempo: getVal('pc-tempo'),
+    retVazao: getVal('ret-vazao'),
+    preVazao: getVal('pre-vazao'), preTempo: getVal('pre-tempo'),
+    mlVazao: getVal('ml-vazao'), mlTempo: getVal('ml-tempo'),
+    cpVazao: getVal('cp-vazao'), cpTempo: getVal('cp-tempo'),
+    codificacao: getVal('codificacao'),
+    hora: new Date().toLocaleString('pt-BR')
+  };
+  adicionarCardTeste(testeData);
+  salvarTesteStorage(testeData);
+  limparBancada();
+}
+
+// === STORAGE TESTES ===
+function getTestesStorage() {
+  try { return JSON.parse(localStorage.getItem('testes_bancada') || '[]'); } catch(e) { return []; }
+}
+function salvarTestesStorage(arr) {
+  try { localStorage.setItem('testes_bancada', JSON.stringify(arr)); } catch(e) {}
+}
+function salvarTesteStorage(t) {
+  const arr = getTestesStorage(); arr.push(t); salvarTestesStorage(arr);
+}
+
+function adicionarCardTeste(t, scroll = true) {
+  const lista = document.getElementById('lista-testes');
+  const cardId = 'teste-' + Date.now() + '-' + Math.random().toString(36).substr(2,4);
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = cardId;
+  card.setAttribute('data-cod', t.cod);
+  card.setAttribute('data-hora', t.hora);
+  card.setAttribute('data-json', JSON.stringify(t));
+
+  let detalhes = '';
+  const addLine = (label, val, unit) => { if (val) detalhes += `<span>${label}: <strong>${val}</strong>${unit ? ' '+unit : ''}</span>`; };
+  addLine('Cap.', t.capacitancia, 'μF');
+  addLine('Res.', t.resistencia, 'kΩ');
+  addLine('Amp.', t.amperagem, 'mA');
+  addLine('AH', t.ahGap, '');
+  addLine('Mola', t.mola, 'mm');
+  addLine('Prof.', t.profBico, 'mm');
+  addLine('Calço ML', t.calcoML, 'mm');
+  addLine('Fluxo', t.fluxoPonteira, 'ml/min');
+  addLine('Tucho', t.calcoTucho, 'mm');
+
+  let resultados = '';
+  const addRes = (nome, vazao, tempo, unit) => {
+    if (vazao) resultados += `<span><strong>${nome}:</strong> ${vazao} ${unit}${tempo ? ' / ' + tempo + ' μs' : ''}</span>`;
+  };
+  addRes('PC', t.pcVazao, t.pcTempo, 'mm³/inj');
+  addRes('Ret', t.retVazao, '', 'ml/min');
+  addRes('Pré', t.preVazao, t.preTempo, 'mm³/inj');
+  addRes('ML', t.mlVazao, t.mlTempo, 'mm³/inj');
+  addRes('CP', t.cpVazao, t.cpTempo, 'mm³/inj');
+
+  card.innerHTML = `
+    <div class="card-header">
+      <span class="card-title">${t.cod}</span>
+      <span class="card-badge" style="background:rgba(45,122,246,0.15);color:var(--accent)">🔧 Teste</span>
+    </div>
+    <div style="display:flex;gap:12px;font-size:11px;color:var(--text2);margin-bottom:6px;flex-wrap:wrap">
+      ${t.bancada ? '<span>🏗️ ' + t.bancada + '</span>' : ''}
+      <span style="margin-left:auto;color:var(--text3)">🕒 ${t.hora}</span>
+    </div>
+    ${detalhes ? '<div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--text2);margin-bottom:6px">' + detalhes + '</div>' : ''}
+    ${resultados ? '<div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--success);margin-bottom:6px">' + resultados + '</div>' : ''}
+    ${t.codificacao ? '<div style="font-size:11px;color:var(--warn);margin-bottom:8px">📟 Cod: ' + t.codificacao + '</div>' : ''}
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn-card btn-card-edit" onclick="editarTeste('${cardId}')">✏️ Editar</button>
+      <button class="btn-card btn-card-delete" onclick="excluirTeste('${cardId}')">🗑️ Excluir</button>
+    </div>
+  `;
+  lista.prepend(card);
+  if (scroll) window.scrollTo({top: card.offsetTop - 80, behavior:'smooth'});
+}
+
+function editarTeste(cardId) {
+  const card = document.getElementById(cardId);
+  const t = JSON.parse(card.getAttribute('data-json'));
+  document.getElementById('bancada-cod').value = t.cod || '';
+  document.getElementById('bancada-nome').value = t.bancada || '';
+  document.getElementById('capacitancia').value = t.capacitancia || '';
+  document.getElementById('resistencia').value = t.resistencia || '';
+  document.getElementById('amperagem-carga').value = t.amperagem || '';
+  document.getElementById('ah-gap').value = t.ahGap || '';
+  document.getElementById('mola').value = t.mola || '';
+  document.getElementById('prof-bico').value = t.profBico || '';
+  document.getElementById('arruela').value = t.calcoML || '';
+  document.getElementById('fluxo-ponteira').value = t.fluxoPonteira || '';
+  document.getElementById('calco-tucho').value = t.calcoTucho || '';
+  document.getElementById('pc-vazao').value = t.pcVazao || '';
+  document.getElementById('pc-tempo').value = t.pcTempo || '';
+  document.getElementById('ret-vazao').value = t.retVazao || '';
+  document.getElementById('pre-vazao').value = t.preVazao || '';
+  document.getElementById('pre-tempo').value = t.preTempo || '';
+  document.getElementById('ml-vazao').value = t.mlVazao || '';
+  document.getElementById('ml-tempo').value = t.mlTempo || '';
+  document.getElementById('cp-vazao').value = t.cpVazao || '';
+  document.getElementById('cp-tempo').value = t.cpTempo || '';
+  document.getElementById('codificacao').value = t.codificacao || '';
+  const hora = card.getAttribute('data-hora');
+  const cod = card.getAttribute('data-cod');
+  const testes = getTestesStorage().filter(x => !(x.cod === cod && x.hora === hora));
+  salvarTestesStorage(testes);
+  card.remove();
+  showToast('Dados carregados para edição');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function excluirTeste(cardId) {
+  const card = document.getElementById(cardId);
+  const cod = card.getAttribute('data-cod');
+  const hora = card.getAttribute('data-hora');
+  card.style.opacity = '0'; card.style.transform = 'translateX(40px)';
+  card.style.transition = 'all 0.3s ease';
+  setTimeout(() => card.remove(), 300);
+  const testes = getTestesStorage().filter(t => !(t.cod === cod && t.hora === hora));
+  salvarTestesStorage(testes);
+  showToast('Teste excluído');
+}
+
+function carregarTestes() {
+  getTestesStorage().reverse().forEach(t => adicionarCardTeste(t, false));
+}
+carregarTestes();
+
+function buscarParaBancada() {
+  const q = getVal('bancada-cod');
+  if (!q) { showStatus('status-bancada', 'error', 'Digite o código do injetor'); return; }
+  const msg = `CONSULTAR INJETOR PIEZO PARA TESTE DE BANCADA: ${q}`;
+  if (typeof sendPrompt === 'function') {
+    sendPrompt(msg);
+    showToast('Buscando injetor...');
+  }
+}
+
+document.getElementById('bancada-cod').addEventListener('keydown', e => {
+  if (e.key === 'Enter') buscarParaBancada();
+});
+
+// Enter = próximo campo
+document.querySelectorAll('.field input, .field select, .field textarea').forEach((el, i, arr) => {
+  el.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const panel = this.closest('.panel');
+      const fields = Array.from(panel.querySelectorAll('input, select, textarea')).filter(f => f.offsetParent !== null);
+      const idx = fields.indexOf(this);
+      if (idx >= 0 && idx < fields.length - 1) {
+        fields[idx + 1].focus();
+      }
+    }
+  });
+});
+
+// Format Bosch code as user types
+document.getElementById('cod-bosch').addEventListener('input', function() {
+  this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+});
+
+// Enter na busca calço
+document.getElementById('calco-busca').addEventListener('keydown', e => {
+  if (e.key === 'Enter') calcularCalco();
+});
+
+function calcularCalco() {
+  const cod = getVal('calco-busca');
+  if (!cod) { showToast('Digite o código do injetor'); return; }
+  const testes = getTestesStorage().filter(t => t.cod === cod);
+  if (testes.length < 1) {
+    document.getElementById('calco-vazio').innerHTML = '<p style="color:var(--warn)">Nenhum teste encontrado para ' + cod + '</p>';
+    document.getElementById('calco-resultado').innerHTML = '';
+    return;
+  }
+  document.getElementById('calco-vazio').style.display = 'none';
+
+  const campos = [
+    {section: 'Valores Elétricos'},
+    {key: 'capacitancia', label: 'Capacitância', unit: 'μF'},
+    {key: 'resistencia', label: 'Resistência', unit: 'kΩ'},
+    {key: 'amperagem', label: 'Amperagem c/ Carga', unit: 'mA'},
+    {section: 'Regulagem Mecânica'},
+    {key: 'ahGap', label: 'AH / Gap', unit: ''},
+    {key: 'mola', label: 'Mola', unit: 'mm'},
+    {key: 'profBico', label: 'Profundidade Bico', unit: 'mm'},
+    {key: 'calcoML', label: 'Calço M. Lenta', unit: 'mm'},
+    {key: 'fluxoPonteira', label: 'Fluxo Ponteira @4bar', unit: 'ml/min'},
+    {key: 'calcoTucho', label: 'Calço do Tucho', unit: 'mm'},
+    {section: 'Resultados de Teste'},
+    {key: 'pcVazao', label: 'Vazão PC', unit: 'mm³/inj'},
+    {key: 'pcTempo', label: 'Tempo Resp. PC', unit: 'μs'},
+    {key: 'retVazao', label: 'Vazão Retorno', unit: 'ml/min'},
+    {key: 'preVazao', label: 'Vazão Pré', unit: 'mm³/inj'},
+    {key: 'preTempo', label: 'Tempo Resp. Pré', unit: 'μs'},
+    {key: 'mlVazao', label: 'Vazão ML', unit: 'mm³/inj'},
+    {key: 'mlTempo', label: 'Tempo Resp. ML', unit: 'μs'},
+    {key: 'cpVazao', label: 'Vazão CP', unit: 'mm³/inj'},
+    {key: 'cpTempo', label: 'Tempo Resp. CP', unit: 'μs'},
+  ];
+
+  function parseNum(v) {
+    if (!v && v !== 0) return NaN;
+    return parseFloat(String(v).replace(',', '.'));
+  }
+  function fmt(n) {
+    if (isNaN(n)) return '—';
+    return n.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 3});
+  }
+
+  let html = '<div class="calco-header">';
+  html += '<div class="calco-cod">' + cod + '</div>';
+  html += '<div class="calco-info">' + testes.length + ' teste(s) encontrado(s)</div>';
+  html += '</div>';
+  html += '<table class="calco-table"><thead><tr><th>Parâmetro</th><th>Mín</th><th>Máx</th><th>Média (Ideal)</th></tr></thead><tbody>';
+
+  campos.forEach(c => {
+    if (c.section) {
+      html += '<tr class="calco-section-row"><td colspan="4">' + c.section + '</td></tr>';
+      return;
+    }
+    const vals = testes.map(t => parseNum(t[c.key])).filter(v => !isNaN(v));
+    if (vals.length === 0) {
+      html += '<tr><td>' + c.label + (c.unit ? ' (' + c.unit + ')' : '') + '</td><td>—</td><td>—</td><td>—</td></tr>';
+      return;
+    }
+    const min = Math.min(...vals);
+    const max = Math.max(...vals);
+    const media = vals.reduce((a, b) => a + b, 0) / vals.length;
+    html += '<tr>';
+    html += '<td>' + c.label + (c.unit ? ' <span style="color:var(--text3)">(' + c.unit + ')</span>' : '') + '</td>';
+    html += '<td class="val-min">' + fmt(min) + '</td>';
+    html += '<td class="val-max">' + fmt(max) + '</td>';
+    html += '<td class="val-media">' + fmt(media) + '</td>';
+    html += '</tr>';
+  });
+
+  html += '</tbody></table>';
+  document.getElementById('calco-resultado').innerHTML = html;
+}
+</script>
+</body>
+</html>
