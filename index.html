@@ -409,10 +409,12 @@ function cadastrar() {
     try { navigator.clipboard.writeText(msg); showToast('Dados copiados'); } catch(e) {}
   }
 
+  // Adicionar card na lista de cadastrados
   const ponteiraCad = getVal('ponteira');
   const discoCad = getVal('disco-ponteira');
   adicionarCardCadastro(cod, veiculo, motor, null, true, ponteiraCad, discoCad);
 
+  // Limpar campos após cadastro
   ['cod-bosch','veiculo','motor','ponteira','disco-ponteira'].forEach(id => document.getElementById(id).value = '');
 }
 
@@ -483,6 +485,7 @@ function editarCadastro(cardId) {
   document.getElementById('motor').value = motor;
   document.getElementById('ponteira').value = ponteira;
   document.getElementById('disco-ponteira').value = disco;
+  // Remover do storage
   const cadastros = getCadastros().filter(c => c.cod !== cod);
   saveCadastros(cadastros);
   card.remove();
@@ -496,6 +499,7 @@ function excluirCadastro(cardId, cod) {
   card.style.transform = 'translateX(40px)';
   card.style.transition = 'all 0.3s ease';
   setTimeout(() => card.remove(), 300);
+  // Remover do storage
   const cadastros = getCadastros().filter(c => c.cod !== cod);
   saveCadastros(cadastros);
   if (typeof sendPrompt === 'function') {
@@ -504,6 +508,7 @@ function excluirCadastro(cardId, cod) {
   showToast('Injetor ' + cod + ' excluído');
 }
 
+// Carregar cadastros salvos ao abrir a página
 function carregarCadastros() {
   const cadastros = getCadastros();
   cadastros.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco));
@@ -537,6 +542,7 @@ function salvarBancada() {
     if (v) msg += `${label}: ${v}${unit ? ' ' + unit : ''}\n`;
   });
 
+  // Resultados de teste
   const testes = [
     ['PLENA CARGA', [['pc-vazao','Vazão','mm³/inj'],['pc-tempo','Tempo Resposta','μs']]],
     ['RETORNO', [['ret-vazao','Vazão','ml/min']]],
@@ -564,6 +570,7 @@ function salvarBancada() {
     try { navigator.clipboard.writeText(msg); showToast('Dados copiados'); } catch(e) {}
   }
 
+  // Salvar card de teste na tela
   const testeData = {
     cod,
     bancada: bancadaNome,
@@ -701,7 +708,9 @@ function excluirTeste(cardId) {
 function carregarTestes() {
   getTestesStorage().reverse().forEach(t => adicionarCardTeste(t, false));
 }
-carregarTestes();
+carregarTestes()
+
+
 
 function buscarParaBancada() {
   const q = getVal('bancada-cod');
@@ -722,6 +731,7 @@ document.querySelectorAll('.field input, .field select, .field textarea').forEac
   el.addEventListener('keydown', function(e) {
     if (e.key === 'Enter') {
       e.preventDefault();
+      // Buscar próximo input visível no mesmo painel
       const panel = this.closest('.panel');
       const fields = Array.from(panel.querySelectorAll('input, select, textarea')).filter(f => f.offsetParent !== null);
       const idx = fields.indexOf(this);
