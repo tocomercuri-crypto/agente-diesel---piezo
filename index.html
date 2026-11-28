@@ -419,12 +419,57 @@ function cadastrar() {
   ['cod-bosch','veiculo','motor','ponteira','disco-ponteira'].forEach(id => document.getElementById(id).value = '');
 }
 
-// --- Persistência dos cadastros ---
+// --- Persistência via Artifact DB (cross-device) + localStorage (fallback) ---
+let artDB = null;
+(async function initDB() {
+  try {
+    if (window.claude && window.claude.use) {
+      artDB = await claude.use("db");
+    }
+  } catch(e) {}
+  // Após inicializar o db, carregar dados
+  carregarCadastros();
+  carregarTestes();
+})();
+
 function getCadastros() {
   try { return JSON.parse(localStorage.getItem('cadastros_piezo') || '[]'); } catch(e) { return []; }
 }
 function saveCadastros(lista) {
   try { localStorage.setItem('cadastros_piezo', JSON.stringify(lista)); } catch(e) {}
+}
+async function dbSaveCadastro(c) {
+  if (!artDB) return;
+  try { await artDB.collection("cadastros").doc(c.cod).set(c); } catch(e) {}
+}
+async function dbDeleteCadastro(cod) {
+  if (!artDB) return;
+  try { await artDB.collection("cadastros").doc(cod).delete(); } catch(e) {}
+}
+async function dbLoadCadastros() {
+  if (!artDB) return [];
+  try {
+    const snap = await artDB.collection("cadastros").get();
+    return snap.docs.filter(d => d.exists).map(d => d.data());
+  } catch(e) { return []; }
+}
+async function dbSaveTeste(t) {
+  if (!artDB) return;
+  try { await artDB.collection("testes").add(t); } catch(e) {}
+}
+async function dbDeleteTeste(cod, hora) {
+  if (!artDB) return;
+  try {
+    const snap = await artDB.collection("testes").where("cod","==",cod).where("hora","==",hora).get();
+    for (const d of snap.docs) { await artDB.collection("testes").doc(d.id).delete(); }
+  } catch(e) {}
+}
+async function dbLoadTestes() {
+  if (!artDB) return [];
+  try {
+    const snap = await artDB.collection("testes").get();
+    return snap.docs.filter(d => d.exists).map(d => d.data());
+  } catch(e) { return []; }
 }
 
 function adicionarCardCadastro(cod, veiculo, motor, hora, salvar, ponteira, disco) {
@@ -435,9 +480,11 @@ function adicionarCardCadastro(cod, veiculo, motor, hora, salvar, ponteira, disc
   const cardId = 'card-' + Date.now() + Math.random().toString(36).slice(2,6);
 
   if (salvar !== false) {
+    const obj = {cod, veiculo, motor, ponteira, disco, hora};
     const cadastros = getCadastros();
-    cadastros.unshift({cod, veiculo, motor, ponteira, disco, hora});
+    cadastros.unshift(obj);
     saveCadastros(cadastros);
+    dbSaveCadastro(obj);
   }
 
   const lista = document.getElementById('lista-cadastrados');
@@ -486,9 +533,10 @@ function editarCadastro(cardId) {
   document.getElementById('motor').value = motor;
   document.getElementById('ponteira').value = ponteira;
   document.getElementById('disco-ponteira').value = disco;
-  // Remover do storage
+  // Remover do storage e db
   const cadastros = getCadastros().filter(c => c.cod !== cod);
   saveCadastros(cadastros);
+  dbDeleteCadastro(cod);
   card.remove();
   showToast('Dados carregados para edição');
   window.scrollTo({top:0, behavior:'smooth'});
@@ -503,6 +551,7 @@ function excluirCadastro(cardId, cod) {
   // Remover do storage
   const cadastros = getCadastros().filter(c => c.cod !== cod);
   saveCadastros(cadastros);
+  dbDeleteCadastro(cod);
   if (typeof sendPrompt === 'function') {
     sendPrompt('EXCLUIR INJETOR PIEZO: ' + cod);
   }
@@ -510,16 +559,27 @@ function excluirCadastro(cardId, cod) {
 }
 
 // Carregar cadastros salvos ao abrir a página
-function carregarCadastros() {
+async function carregarCadastros() {
+  // 1. Tenta localStorage
   const cadastros = getCadastros();
   if (cadastros.length > 0) {
     cadastros.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco));
-  } else if (typeof sendPrompt === 'function') {
+    return;
+  }
+  // 2. Tenta Artifact DB (cross-device)
+  const dbCadastros = await dbLoadCadastros();
+  if (dbCadastros.length > 0) {
+    saveCadastros(dbCadastros); // sincroniza localStorage
+    dbCadastros.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco));
+    return;
+  }
+  // 3. Fallback: pede ao Claude via Google Sheets
+  if (typeof sendPrompt === 'function') {
     document.getElementById('lista-cadastrados').innerHTML = '<p style="color:var(--accent);text-align:center;padding:16px;font-size:13px">🔍 Buscando cadastros no banco de dados...</p>';
     sendPrompt('CARREGAR CADASTROS PIEZO — BUSCAR NO GOOGLE SHEETS\nBuscar todos os injetores cadastrados na aba "Cadastro Injetores" da planilha e listar: Código Bosch, Tipo CRI3, Veículo, Motor, Código OEM, Ponteira, Disco da Ponteira, Data Cadastro.');
   }
 }
-carregarCadastros();
+// carregarCadastros() é chamado por initDB() após inicializar o db
 
 function salvarBancada() {
   const cod = getVal('bancada-cod');
@@ -611,6 +671,7 @@ function salvarTestesStorage(arr) {
 }
 function salvarTesteStorage(t) {
   const arr = getTestesStorage(); arr.push(t); salvarTestesStorage(arr);
+  dbSaveTeste(t);
 }
 
 function adicionarCardTeste(t, scroll = true) {
@@ -694,6 +755,7 @@ function editarTeste(cardId) {
   const cod = card.getAttribute('data-cod');
   const testes = getTestesStorage().filter(x => !(x.cod === cod && x.hora === hora));
   salvarTestesStorage(testes);
+  dbDeleteTeste(cod, hora);
   card.remove();
   showToast('Dados carregados para edição');
   window.scrollTo({top:0, behavior:'smooth'});
@@ -708,19 +770,31 @@ function excluirTeste(cardId) {
   setTimeout(() => card.remove(), 300);
   const testes = getTestesStorage().filter(t => !(t.cod === cod && t.hora === hora));
   salvarTestesStorage(testes);
+  dbDeleteTeste(cod, hora);
   showToast('Teste excluído');
 }
 
-function carregarTestes() {
+async function carregarTestes() {
+  // 1. Tenta localStorage
   const testes = getTestesStorage();
   if (testes.length > 0) {
     testes.reverse().forEach(t => adicionarCardTeste(t, false));
-  } else if (typeof sendPrompt === 'function') {
+    return;
+  }
+  // 2. Tenta Artifact DB (cross-device)
+  const dbTestes = await dbLoadTestes();
+  if (dbTestes.length > 0) {
+    salvarTestesStorage(dbTestes); // sincroniza localStorage
+    dbTestes.reverse().forEach(t => adicionarCardTeste(t, false));
+    return;
+  }
+  // 3. Fallback: pede ao Claude via Google Sheets
+  if (typeof sendPrompt === 'function') {
     document.getElementById('lista-testes').innerHTML = '<p style="color:var(--accent);text-align:center;padding:16px;font-size:13px">🔍 Buscando testes no banco de dados...</p>';
     sendPrompt('CARREGAR TESTES PIEZO — BUSCAR NO GOOGLE SHEETS\nBuscar todos os testes de bancada na aba "Testes de Bancada" da planilha e listar os dados de cada teste: Código Bosch, Bancada, valores elétricos, regulagem mecânica, resultados e codificação.');
   }
 }
-carregarTestes()
+// carregarTestes() é chamado por initDB() após inicializar o db
 
 
 
@@ -773,25 +847,38 @@ document.getElementById('calco-busca').addEventListener('keydown', e => {
   if (e.key === 'Enter') calcularCalco();
 });
 
-function calcularCalco() {
+async function calcularCalco() {
   const cod = getVal('calco-busca');
   if (!cod) { showToast('Digite o código do injetor'); return; }
 
-  // Primeiro tenta localStorage (mesmo dispositivo)
+  // 1. Tenta localStorage
   const testesLocal = getTestesStorage().filter(t => t.cod === cod);
   if (testesLocal.length > 0) {
     renderCalco(cod, testesLocal);
     return;
   }
 
-  // Se não encontrou no localStorage, pede ao Claude via Google Sheets
+  // 2. Tenta Artifact DB
+  if (artDB) {
+    try {
+      document.getElementById('calco-vazio').innerHTML = '<p style="color:var(--accent)">🔍 Buscando dados...</p>';
+      const snap = await artDB.collection("testes").where("cod","==",cod).get();
+      const dbTestes = snap.docs.filter(d => d.exists).map(d => d.data());
+      if (dbTestes.length > 0) {
+        renderCalco(cod, dbTestes);
+        return;
+      }
+    } catch(e) {}
+  }
+
+  // 3. Fallback: sendPrompt para Google Sheets
   if (typeof sendPrompt === 'function') {
     document.getElementById('calco-vazio').innerHTML = '<p style="color:var(--accent)">🔍 Buscando dados no banco de dados...</p>';
     document.getElementById('calco-resultado').innerHTML = '';
-    sendPrompt('CALÇO IDEAL PIEZO — BUSCAR NO GOOGLE SHEETS: ' + cod + '\nBuscar todos os testes de bancada para o código ' + cod + ' na aba "Testes de Bancada" da planilha e calcular os valores mínimos, máximos e média (calço ideal) de: Capacitância, Resistência, Amperagem, AH/Gap, Mola, Prof. Bico, Calço ML, Fluxo Ponteira, Calço Tucho, Vazão PC, Tempo PC, Vazão Retorno, Vazão Pré, Tempo Pré, Vazão ML, Tempo ML, Vazão CP, Tempo CP.');
+    sendPrompt('CALÇO IDEAL PIEZO — BUSCAR NO GOOGLE SHEETS: ' + cod + '\nBuscar todos os testes de bancada para o código ' + cod + ' na aba "Testes de Bancada" da planilha e calcular os valores mínimos, máximos e média (calço ideal).');
     showToast('Buscando no banco de dados...');
   } else {
-    document.getElementById('calco-vazio').innerHTML = '<p style="color:var(--warn)">Nenhum teste encontrado localmente para ' + cod + '</p><p style="color:var(--text3);font-size:12px;margin-top:8px">Abra este link no chat do Claude para buscar no banco de dados.</p>';
+    document.getElementById('calco-vazio').innerHTML = '<p style="color:var(--warn)">Nenhum teste encontrado para ' + cod + '</p>';
     document.getElementById('calco-resultado').innerHTML = '';
   }
 }
