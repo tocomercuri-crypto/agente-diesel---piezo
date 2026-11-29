@@ -1134,6 +1134,27 @@ async function enviarChat() {
     prompt += 'DADOS: Nenhum injetor cadastrado ou teste realizado ainda neste dispositivo.\n\n';
   }
 
+  // Buscar análises salvas no artifact db
+  if (artDB) {
+    try {
+      const snapAnalises = await artDB.collection("analises").get();
+      const analises = snapAnalises.docs.filter(d => d.exists).map(d => d.data());
+      if (analises.length > 0) {
+        prompt += 'ANÁLISES TÉCNICAS SALVAS (use estas informações nas respostas):\n';
+        for (const a of analises) {
+          prompt += `\n📊 ${a.titulo || 'Análise'} — Injetor ${a.cod || a.modelo_injetor || '?'}:\n`;
+          if (a.conclusao) prompt += `Conclusão: ${a.conclusao}\n`;
+          if (a.explicacao_tecnica) prompt += `Explicação: ${a.explicacao_tecnica}\n`;
+          if (a.faixa_tempo_ideal) prompt += `Faixa tempo ideal: ${a.faixa_tempo_ideal}\n`;
+          if (a.faixa_pre_vazao_esperada) prompt += `Faixa pré-vazão esperada: ${a.faixa_pre_vazao_esperada}\n`;
+          if (a.destaque) prompt += `Destaque: ${a.destaque}\n`;
+          if (a.amostra) prompt += `Amostra: ${a.amostra} injetores\n`;
+        }
+        prompt += '\n';
+      }
+    } catch(e) {}
+  }
+
   prompt += 'HISTÓRICO DA CONVERSA:\n';
   for (const msg of chatHistory) {
     prompt += (msg.role === 'user' ? 'TÉCNICO: ' : 'AGENTE DIESEL: ') + msg.text + '\n';
