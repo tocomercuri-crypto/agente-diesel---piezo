@@ -157,6 +157,55 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 .calco-table .val-max{color:var(--danger)}
 .calco-table .val-media{color:var(--success);font-weight:700}
 .calco-section-row td{background:var(--accent-dim);color:var(--accent) !important;font-weight:700 !important;font-size:12px;text-transform:uppercase;letter-spacing:0.5px}
+
+/* REGULAGEM */
+.reg-round{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;position:relative}
+.reg-round-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.reg-round-num{font-size:13px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:8px}
+.reg-round-num::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.reg-round-remove{background:none;border:none;color:var(--danger);cursor:pointer;font-size:18px;padding:4px 8px;border-radius:4px;transition:background .2s}
+.reg-round-remove:hover{background:rgba(239,68,68,0.15)}
+.reg-resultado-line{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;margin-top:4px}
+.reg-card-timeline{border-left:3px solid var(--accent);padding-left:14px;margin:8px 0}
+.reg-card-step{margin-bottom:12px;position:relative}
+.reg-card-step::before{content:'';position:absolute;left:-20px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+.reg-card-step:last-child{margin-bottom:0}
+.reg-card-step-label{font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px}
+.reg-card-step-data{font-size:12px;color:var(--text2);display:flex;gap:8px;flex-wrap:wrap}
+.reg-card-step-data span{display:inline-flex;align-items:center;gap:3px}
+.reg-card-step-obs{font-size:12px;color:var(--warn);margin-top:3px;font-style:italic}
+.reg-card-resultado{margin-top:4px;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:600}
+.reg-card-resultado.ok{background:rgba(34,197,94,0.1);color:var(--success)}
+.reg-card-resultado.nok{background:rgba(239,68,68,0.1);color:var(--danger)}
+/* Verificação */
+.verif-diag{background:var(--card-bg);border-radius:12px;padding:16px;border-left:4px solid var(--accent)}
+.verif-diag-title{font-size:15px;font-weight:700;margin-bottom:8px}
+.verif-diag-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.05)}
+.verif-diag-row:last-child{border-bottom:none}
+.verif-diag-label{color:var(--text2);flex:1}
+.verif-diag-val{font-weight:600;min-width:70px;text-align:right}
+.verif-diag-status{min-width:120px;text-align:right;font-weight:600;font-size:12px}
+.verif-diag-status.alto{color:#f97316}
+.verif-diag-status.baixo{color:#3b82f6}
+.verif-diag-status.ok{color:var(--success)}
+.verif-param-row{display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border);font-size:13px;align-items:center}
+.verif-param-row:last-child{border-bottom:none}
+.verif-param-label{color:var(--text2);flex:1}
+.verif-param-valor{font-weight:600;color:var(--text);min-width:80px;text-align:right}
+.verif-param-status{min-width:28px;text-align:center;margin-left:8px}
+.verif-chart-bar{position:relative;height:36px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.verif-chart-label{font-size:11px;color:var(--text2);min-width:80px;text-align:right;white-space:nowrap}
+.verif-chart-track{flex:1;height:28px;position:relative;background:var(--input-bg);border-radius:6px;overflow:visible}
+.verif-chart-range{position:absolute;height:100%;background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.4);border-radius:4px}
+.verif-chart-ideal{position:absolute;top:-2px;height:calc(100% + 4px);width:3px;background:var(--warn);border-radius:2px;z-index:2}
+.verif-chart-dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;border:2px solid var(--bg);z-index:3}
+.verif-chart-dot.ok{background:var(--success)}
+.verif-chart-dot.nok{background:var(--danger)}
+.verif-chart-dot.warn{background:var(--warn)}
+.verif-chart-val{position:absolute;top:-16px;transform:translateX(-50%);font-size:10px;font-weight:600;color:var(--text);white-space:nowrap}
+.verif-faixa-row{display:grid;grid-template-columns:1fr 70px 70px 70px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}
+.verif-faixa-row:first-child{font-weight:600;color:var(--accent);border-bottom:2px solid var(--border)}
+.verif-faixa-input{background:var(--input-bg);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:6px 8px;font-size:12px;text-align:center;width:100%}
 </style>
 </head>
 <body>
@@ -176,6 +225,8 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
   <div class="tab" data-tab="cadastrar">Cadastrar</div>
   <div class="tab" data-tab="bancada">Teste de Bancada</div>
   <div class="tab" data-tab="calco">Calço Ideal</div>
+  <div class="tab" data-tab="regulagem">Regulagem</div>
+  <div class="tab" data-tab="verificacao">Verificação</div>
 </div>
 
 <!-- CHAT -->
@@ -371,6 +422,100 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
   </div>
 </div>
 
+<!-- REGULAGEM -->
+<div class="panel" id="panel-regulagem">
+  <div id="status-regulagem" class="status"></div>
+
+  <div class="section-title">Injetor</div>
+  <div class="field">
+    <label>Código Bosch</label>
+    <input type="text" id="reg-cod" placeholder="ex: 0445117084">
+  </div>
+
+  <div class="section-title">Calços Iniciais</div>
+  <div class="row">
+    <div class="field">
+      <label>Calço ML (mm)</label>
+      <input type="text" id="reg-calco-ml" placeholder="ex: 1.50" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label>Calço Tucho (mm)</label>
+      <input type="text" id="reg-calco-tucho" placeholder="ex: 1.20" inputmode="decimal">
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>AH / Gap</label>
+      <input type="text" id="reg-ah" placeholder="ex: 0.050" inputmode="decimal">
+    </div>
+  </div>
+
+  <div class="section-title">Resultado Inicial (Bancada)</div>
+  <div class="test-block">
+    <div class="row">
+      <div class="field"><label>PC Vazão (mm³/inj)</label><input type="text" id="reg-pc0" placeholder="ex: 52.3" inputmode="decimal"></div>
+      <div class="field"><label>Ret Vazão (ml/min)</label><input type="text" id="reg-ret0" placeholder="ex: 35" inputmode="decimal"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Pré Vazão (mm³/inj)</label><input type="text" id="reg-pre0" placeholder="ex: 3.2" inputmode="decimal"></div>
+      <div class="field"><label>ML Vazão (mm³/inj)</label><input type="text" id="reg-ml0" placeholder="ex: 8.5" inputmode="decimal"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>CP Vazão (mm³/inj)</label><input type="text" id="reg-cp0" placeholder="ex: 25.0" inputmode="decimal"></div>
+      <div class="field">
+        <label>Resultado</label>
+        <select id="reg-res0">
+          <option value="">— Selecionar —</option>
+          <option value="ok">✅ Aprovado</option>
+          <option value="nok">❌ Reprovado</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Correções</div>
+  <div id="reg-rounds"></div>
+  <button class="btn btn-secondary" onclick="addRegRound()" style="margin-bottom:16px">
+    <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/></svg>
+    Adicionar Correção
+  </button>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="limparRegulagem()">Limpar</button>
+    <button class="btn btn-primary" onclick="salvarRegulagem()">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H2zm10.97 4.97a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-2.5-2.5a.75.75 0 1 1 1.06-1.06L8 9.94l3.97-3.97a.75.75 0 0 1 1.06 0z"/></svg>
+      Salvar Regulagem
+    </button>
+  </div>
+
+  <div id="lista-regulagens" style="margin-top:20px"></div>
+</div>
+
+<!-- VERIFICAÇÃO DE CALÇOS -->
+<div class="panel" id="panel-verificacao">
+  <div id="status-verificacao" class="status"></div>
+
+  <div class="section-title">Verificação de Calços</div>
+  <p style="color:var(--text-secondary);font-size:13px;margin:-8px 0 16px">Busque o injetor, digite os calços que está montando e compare com os testes aprovados.</p>
+
+  <div class="field">
+    <label>Código Bosch do Injetor</label>
+    <input type="text" id="verif-busca" placeholder="ex: 0445117084" inputmode="text">
+    <button class="btn btn-primary" onclick="buscarVerificacao()" style="width:100%;margin-top:8px">🔍 Buscar</button>
+  </div>
+
+  <div id="verif-ref" style="display:none;margin-top:16px">
+    <div id="verif-ref-info"></div>
+
+    <div class="section-title" style="margin-top:20px">Calços da Montagem Atual</div>
+    <p style="color:var(--text-secondary);font-size:12px;margin:-8px 0 12px">Digite os calços que está usando agora:</p>
+    <div class="field"><label>Calço Marcha Lenta (mm)</label><div style="display:flex;gap:10px;align-items:center"><input type="text" id="verif-meu-calcoML" placeholder="1.65" inputmode="decimal" style="width:100px;flex:none"><span id="verif-status-calcoML" style="font-weight:700;font-size:15px"></span></div></div>
+    <div class="field"><label>Calço do Tucho (mm)</label><div style="display:flex;gap:10px;align-items:center"><input type="text" id="verif-meu-calcoTucho" placeholder="2.60" inputmode="decimal" style="width:100px;flex:none"><span id="verif-status-calcoTucho" style="font-weight:700;font-size:15px"></span></div></div>
+    <div class="field"><label>AH / Gap</label><div style="display:flex;gap:10px;align-items:center"><input type="text" id="verif-meu-ahGap" placeholder="30" inputmode="decimal" style="width:100px;flex:none"><span id="verif-status-ahGap" style="font-weight:700;font-size:15px"></span></div></div>
+    <button class="btn btn-primary" onclick="compararCalcos()" style="width:100%;margin-top:8px">✔ Comparar</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -462,6 +607,8 @@ let chatSample = null;
   // Após inicializar o db, carregar dados
   carregarCadastros();
   carregarTestes();
+  carregarRegulagens();
+  carregarFaixasDB();
 })();
 
 function getCadastros() {
@@ -1040,6 +1187,8 @@ REGRAS:
 - Responda APENAS sobre injetores Piezo Bosch CRI3 (CRI3-16, CRI3-20, CRI3-27)
 - Se perguntarem sobre solenoide (CRI1/CRI2), diga que é outro tipo de injetor
 - Respostas diretas, objetivas, sem enrolação
+- NÃO gere "Pontos de atenção", avisos, alertas ou observações extras — só dados técnicos diretos
+- NÃO comente sobre inconsistências de data, horário ou codificações diferentes entre testes
 - Use linguagem técnica de oficina diesel
 - Pode ajudar com: regulagem de calços, diagnóstico, codificação, valores de bancada, capacitância, resistência, vazão, tempo de resposta
 
@@ -1130,8 +1279,27 @@ async function enviarChat() {
     prompt += '\n';
   }
 
-  if (cadastros.length === 0 && testes.length === 0) {
-    prompt += 'DADOS: Nenhum injetor cadastrado ou teste realizado ainda neste dispositivo.\n\n';
+  // Injetar regulagens
+  const regulagens = getRegulagens();
+  if (regulagens.length > 0) {
+    prompt += 'REGULAGENS DE CALÇOS REALIZADAS:\n';
+    for (const r of regulagens) {
+      let linha = `- Injetor: ${r.cod} | Data: ${r.hora || '-'}`;
+      linha += ` | Calços iniciais: ML=${r.calcoML||'-'} Tucho=${r.calcoTucho||'-'} AH=${r.ah||'-'}`;
+      linha += ` | Resultado inicial: PC=${r.inicial?.pc||'-'} Ret=${r.inicial?.ret||'-'} Pré=${r.inicial?.pre||'-'} ML=${r.inicial?.ml||'-'} CP=${r.inicial?.cp||'-'} → ${r.inicial?.resultado === 'ok' ? 'APROVADO' : r.inicial?.resultado === 'nok' ? 'REPROVADO' : '?'}`;
+      if (r.correcoes && r.correcoes.length > 0) {
+        r.correcoes.forEach((c, i) => {
+          linha += ` | Correção #${i+1}: ${c.obs||'-'} → ML=${c.calcoML||'-'} Tucho=${c.calcoTucho||'-'} → PC=${c.pc||'-'} Ret=${c.ret||'-'} Pré=${c.pre||'-'} ML=${c.ml||'-'} CP=${c.cp||'-'} → ${c.resultado === 'ok' ? 'APROVADO' : c.resultado === 'nok' ? 'REPROVADO' : '?'}`;
+        });
+      }
+      linha += ` | Final: ${r.resultadoFinal === 'ok' ? 'APROVADO' : r.resultadoFinal === 'nok' ? 'REPROVADO' : 'PENDENTE'}`;
+      prompt += linha + '\n';
+    }
+    prompt += '\n';
+  }
+
+  if (cadastros.length === 0 && testes.length === 0 && regulagens.length === 0) {
+    prompt += 'DADOS: Nenhum injetor cadastrado, teste ou regulagem realizado ainda neste dispositivo.\n\n';
   }
 
   // Buscar análises salvas no artifact db
@@ -1208,6 +1376,514 @@ document.getElementById('chat-input').addEventListener('input', function() {
   this.style.height = 'auto';
   this.style.height = Math.min(this.scrollHeight, 120) + 'px';
 });
+
+// === REGULAGEM ===
+let regRoundCount = 0;
+
+function addRegRound() {
+  regRoundCount++;
+  const n = regRoundCount;
+  const container = document.getElementById('reg-rounds');
+  const div = document.createElement('div');
+  div.className = 'reg-round';
+  div.id = 'reg-round-' + n;
+  div.innerHTML = `
+    <div class="reg-round-header">
+      <span class="reg-round-num">Correção #${n}</span>
+      <button class="reg-round-remove" onclick="removeRegRound(${n})" title="Remover">×</button>
+    </div>
+    <div class="field">
+      <label>O que foi feito? (correção aplicada)</label>
+      <textarea id="reg-obs-${n}" placeholder="ex: Troquei calço ML de 1.50 para 1.55 / Aumentei disco de 4 para 5..." rows="2"></textarea>
+    </div>
+    <div class="section-title" style="margin-top:12px">Novos Calços</div>
+    <div class="row">
+      <div class="field"><label>Calço ML (mm)</label><input type="text" id="reg-calco-ml-${n}" placeholder="novo valor" inputmode="decimal"></div>
+      <div class="field"><label>Calço Tucho (mm)</label><input type="text" id="reg-calco-tucho-${n}" placeholder="novo valor" inputmode="decimal"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>AH / Gap</label><input type="text" id="reg-ah-${n}" placeholder="novo valor" inputmode="decimal"></div>
+    </div>
+    <div class="section-title" style="margin-top:12px">Novo Resultado (Bancada)</div>
+    <div class="row">
+      <div class="field"><label>PC Vazão (mm³/inj)</label><input type="text" id="reg-pc-${n}" placeholder="" inputmode="decimal"></div>
+      <div class="field"><label>Ret Vazão (ml/min)</label><input type="text" id="reg-ret-${n}" placeholder="" inputmode="decimal"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Pré Vazão (mm³/inj)</label><input type="text" id="reg-pre-${n}" placeholder="" inputmode="decimal"></div>
+      <div class="field"><label>ML Vazão (mm³/inj)</label><input type="text" id="reg-ml-${n}" placeholder="" inputmode="decimal"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>CP Vazão (mm³/inj)</label><input type="text" id="reg-cp-${n}" placeholder="" inputmode="decimal"></div>
+      <div class="field">
+        <label>Resultado</label>
+        <select id="reg-res-${n}">
+          <option value="">— Selecionar —</option>
+          <option value="ok">✅ Aprovado</option>
+          <option value="nok">❌ Reprovado</option>
+        </select>
+      </div>
+    </div>
+  `;
+  container.appendChild(div);
+  div.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function removeRegRound(n) {
+  const el = document.getElementById('reg-round-' + n);
+  if (el) { el.style.opacity='0'; el.style.transform='translateX(40px)'; el.style.transition='all .3s'; setTimeout(() => el.remove(), 300); }
+}
+
+function limparRegulagem() {
+  document.getElementById('reg-cod').value = '';
+  document.getElementById('reg-calco-ml').value = '';
+  document.getElementById('reg-calco-tucho').value = '';
+  document.getElementById('reg-ah').value = '';
+  document.getElementById('reg-pc0').value = '';
+  document.getElementById('reg-ret0').value = '';
+  document.getElementById('reg-pre0').value = '';
+  document.getElementById('reg-ml0').value = '';
+  document.getElementById('reg-cp0').value = '';
+  document.getElementById('reg-res0').value = '';
+  document.getElementById('reg-rounds').innerHTML = '';
+  regRoundCount = 0;
+  showStatus('status-regulagem', 'info', 'Formulário limpo');
+}
+
+function salvarRegulagem() {
+  const cod = getVal('reg-cod');
+  if (!cod) { showStatus('status-regulagem', 'error', 'Preencha o Código Bosch'); return; }
+
+  const reg = {
+    cod,
+    calcoML: getVal('reg-calco-ml'),
+    calcoTucho: getVal('reg-calco-tucho'),
+    ah: getVal('reg-ah'),
+    inicial: {
+      pc: getVal('reg-pc0'), ret: getVal('reg-ret0'),
+      pre: getVal('reg-pre0'), ml: getVal('reg-ml0'),
+      cp: getVal('reg-cp0'), resultado: getVal('reg-res0')
+    },
+    correcoes: [],
+    hora: new Date().toLocaleString('pt-BR')
+  };
+
+  // Coletar correções
+  for (let i = 1; i <= regRoundCount; i++) {
+    const el = document.getElementById('reg-round-' + i);
+    if (!el) continue;
+    reg.correcoes.push({
+      obs: getVal('reg-obs-' + i),
+      calcoML: getVal('reg-calco-ml-' + i),
+      calcoTucho: getVal('reg-calco-tucho-' + i),
+      ah: getVal('reg-ah-' + i),
+      pc: getVal('reg-pc-' + i), ret: getVal('reg-ret-' + i),
+      pre: getVal('reg-pre-' + i), ml: getVal('reg-ml-' + i),
+      cp: getVal('reg-cp-' + i), resultado: getVal('reg-res-' + i)
+    });
+  }
+
+  // Resultado final = última correção ou resultado inicial
+  const ultimaCorrecao = reg.correcoes.length > 0 ? reg.correcoes[reg.correcoes.length - 1] : null;
+  reg.resultadoFinal = ultimaCorrecao ? ultimaCorrecao.resultado : reg.inicial.resultado;
+
+  adicionarCardRegulagem(reg);
+  salvarRegulagemStorage(reg);
+  showStatus('status-regulagem', 'success', '✓ Regulagem salva com sucesso');
+  showToast('Regulagem salva');
+
+  // Enviar via sendPrompt para Google Sheets
+  let msg = `REGULAGEM DE CALÇOS PIEZO:\nCódigo Bosch: ${cod}\n`;
+  msg += `Calços Iniciais: ML=${reg.calcoML||'-'} | Tucho=${reg.calcoTucho||'-'} | AH=${reg.ah||'-'}\n`;
+  msg += `Resultado Inicial: PC=${reg.inicial.pc||'-'} | Ret=${reg.inicial.ret||'-'} | Pré=${reg.inicial.pre||'-'} | ML=${reg.inicial.ml||'-'} | CP=${reg.inicial.cp||'-'} → ${reg.inicial.resultado === 'ok' ? 'APROVADO' : reg.inicial.resultado === 'nok' ? 'REPROVADO' : '?'}\n`;
+  reg.correcoes.forEach((c, i) => {
+    msg += `--- Correção #${i+1} ---\n`;
+    msg += `  Ação: ${c.obs || '-'}\n`;
+    msg += `  Novos Calços: ML=${c.calcoML||'-'} | Tucho=${c.calcoTucho||'-'} | AH=${c.ah||'-'}\n`;
+    msg += `  Resultado: PC=${c.pc||'-'} | Ret=${c.ret||'-'} | Pré=${c.pre||'-'} | ML=${c.ml||'-'} | CP=${c.cp||'-'} → ${c.resultado === 'ok' ? 'APROVADO' : c.resultado === 'nok' ? 'REPROVADO' : '?'}\n`;
+  });
+  msg += `Resultado Final: ${reg.resultadoFinal === 'ok' ? 'APROVADO' : reg.resultadoFinal === 'nok' ? 'REPROVADO' : 'PENDENTE'}\n`;
+  msg += `Data: ${reg.hora}\n`;
+
+  if (typeof sendPrompt === 'function') {
+    sendPrompt(msg);
+  }
+
+  limparRegulagem();
+}
+
+// Storage regulagens
+function getRegulagens() {
+  try { return JSON.parse(localStorage.getItem('regulagens_piezo') || '[]'); } catch(e) { return []; }
+}
+function saveRegulagens(lista) {
+  try { localStorage.setItem('regulagens_piezo', JSON.stringify(lista)); } catch(e) {}
+}
+function salvarRegulagemStorage(r) {
+  const arr = getRegulagens(); arr.push(r); saveRegulagens(arr);
+  dbSaveRegulagem(r);
+}
+
+// Artifact DB
+async function dbSaveRegulagem(r) {
+  if (!artDB) return;
+  try {
+    const id = 'reg_' + Date.now().toString(36) + Math.random().toString(36).substr(2,6);
+    await artDB.collection("regulagens").doc(id).set(r);
+  } catch(e) {}
+}
+async function dbDeleteRegulagem(cod, hora) {
+  if (!artDB) return;
+  try {
+    const snap = await artDB.collection("regulagens").where("cod","==",cod).where("hora","==",hora).get();
+    for (const d of snap.docs) { await artDB.collection("regulagens").doc(d.id).delete(); }
+  } catch(e) {}
+}
+async function dbLoadRegulagens() {
+  if (!artDB) return [];
+  try {
+    const snap = await artDB.collection("regulagens").get();
+    return snap.docs.filter(d => d.exists).map(d => d.data());
+  } catch(e) { return []; }
+}
+
+function adicionarCardRegulagem(r, scroll = true) {
+  const lista = document.getElementById('lista-regulagens');
+  const cardId = 'reg-' + Date.now() + '-' + Math.random().toString(36).substr(2,4);
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = cardId;
+  card.setAttribute('data-cod', r.cod);
+  card.setAttribute('data-hora', r.hora);
+  card.setAttribute('data-json', JSON.stringify(r));
+
+  const badgeColor = r.resultadoFinal === 'ok' ? 'rgba(34,197,94,0.15)' : r.resultadoFinal === 'nok' ? 'rgba(239,68,68,0.15)' : 'rgba(245,158,11,0.15)';
+  const badgeTextColor = r.resultadoFinal === 'ok' ? 'var(--success)' : r.resultadoFinal === 'nok' ? 'var(--danger)' : 'var(--warn)';
+  const badgeText = r.resultadoFinal === 'ok' ? '✅ Aprovado' : r.resultadoFinal === 'nok' ? '❌ Reprovado' : '⏳ Pendente';
+  const totalRodadas = r.correcoes.length + 1;
+
+  let timeline = '<div class="reg-card-timeline">';
+
+  // Passo inicial
+  timeline += '<div class="reg-card-step">';
+  timeline += '<div class="reg-card-step-label">Montagem Inicial</div>';
+  timeline += '<div class="reg-card-step-data">';
+  if (r.calcoML) timeline += `<span>ML: <strong>${r.calcoML}</strong></span>`;
+  if (r.calcoTucho) timeline += `<span>Tucho: <strong>${r.calcoTucho}</strong></span>`;
+  if (r.ah) timeline += `<span>AH: <strong>${r.ah}</strong></span>`;
+  timeline += '</div>';
+  // Resultados iniciais
+  const ini = r.inicial;
+  let iniVals = '';
+  if (ini.pc) iniVals += `<span>PC: <strong>${ini.pc}</strong></span>`;
+  if (ini.ret) iniVals += `<span>Ret: <strong>${ini.ret}</strong></span>`;
+  if (ini.pre) iniVals += `<span>Pré: <strong>${ini.pre}</strong></span>`;
+  if (ini.ml) iniVals += `<span>ML: <strong>${ini.ml}</strong></span>`;
+  if (ini.cp) iniVals += `<span>CP: <strong>${ini.cp}</strong></span>`;
+  if (iniVals) timeline += `<div class="reg-card-step-data" style="margin-top:3px;color:${ini.resultado === 'ok' ? 'var(--success)' : 'var(--danger)'}">${iniVals}</div>`;
+  if (ini.resultado) {
+    const cls = ini.resultado === 'ok' ? 'ok' : 'nok';
+    timeline += `<div class="reg-card-resultado ${cls}">${ini.resultado === 'ok' ? '✅ Aprovado' : '❌ Reprovado'}</div>`;
+  }
+  timeline += '</div>';
+
+  // Correções
+  r.correcoes.forEach((c, i) => {
+    timeline += '<div class="reg-card-step">';
+    timeline += `<div class="reg-card-step-label">Correção #${i+1}</div>`;
+    if (c.obs) timeline += `<div class="reg-card-step-obs">🔧 ${c.obs}</div>`;
+    let calcos = '';
+    if (c.calcoML) calcos += `<span>ML: <strong>${c.calcoML}</strong></span>`;
+    if (c.calcoTucho) calcos += `<span>Tucho: <strong>${c.calcoTucho}</strong></span>`;
+    if (c.ah) calcos += `<span>AH: <strong>${c.ah}</strong></span>`;
+    if (calcos) timeline += `<div class="reg-card-step-data">${calcos}</div>`;
+    let vals = '';
+    if (c.pc) vals += `<span>PC: <strong>${c.pc}</strong></span>`;
+    if (c.ret) vals += `<span>Ret: <strong>${c.ret}</strong></span>`;
+    if (c.pre) vals += `<span>Pré: <strong>${c.pre}</strong></span>`;
+    if (c.ml) vals += `<span>ML: <strong>${c.ml}</strong></span>`;
+    if (c.cp) vals += `<span>CP: <strong>${c.cp}</strong></span>`;
+    if (vals) timeline += `<div class="reg-card-step-data" style="margin-top:3px;color:${c.resultado === 'ok' ? 'var(--success)' : 'var(--danger)'}">${vals}</div>`;
+    if (c.resultado) {
+      const cls = c.resultado === 'ok' ? 'ok' : 'nok';
+      timeline += `<div class="reg-card-resultado ${cls}">${c.resultado === 'ok' ? '✅ Aprovado' : '❌ Reprovado'}</div>`;
+    }
+    timeline += '</div>';
+  });
+
+  timeline += '</div>';
+
+  card.innerHTML = `
+    <div class="card-header">
+      <span class="card-title">${r.cod}</span>
+      <span class="card-badge" style="background:rgba(245,158,11,0.15);color:var(--warn)">🔧 Regulagem</span>
+      <span class="card-badge" style="background:${badgeColor};color:${badgeTextColor}">${badgeText}</span>
+    </div>
+    <div style="display:flex;gap:12px;font-size:11px;color:var(--text2);margin-bottom:8px;flex-wrap:wrap">
+      <span>📊 ${totalRodadas} rodada(s)</span>
+      <span style="margin-left:auto;color:var(--text3)">🕒 ${r.hora}</span>
+    </div>
+    ${timeline}
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+      <button class="btn-card btn-card-edit" onclick="editarRegulagem('${cardId}')">✏️ Editar</button>
+      <button class="btn-card btn-card-delete" onclick="excluirRegulagem('${cardId}')">🗑️ Excluir</button>
+    </div>
+  `;
+  lista.prepend(card);
+  if (scroll) window.scrollTo({top: card.offsetTop - 80, behavior:'smooth'});
+}
+
+function editarRegulagem(cardId) {
+  const card = document.getElementById(cardId);
+  const r = JSON.parse(card.getAttribute('data-json'));
+
+  // Preencher campos iniciais
+  document.getElementById('reg-cod').value = r.cod || '';
+  document.getElementById('reg-calco-ml').value = r.calcoML || '';
+  document.getElementById('reg-calco-tucho').value = r.calcoTucho || '';
+  document.getElementById('reg-ah').value = r.ah || '';
+  document.getElementById('reg-pc0').value = r.inicial?.pc || '';
+  document.getElementById('reg-ret0').value = r.inicial?.ret || '';
+  document.getElementById('reg-pre0').value = r.inicial?.pre || '';
+  document.getElementById('reg-ml0').value = r.inicial?.ml || '';
+  document.getElementById('reg-cp0').value = r.inicial?.cp || '';
+  document.getElementById('reg-res0').value = r.inicial?.resultado || '';
+
+  // Limpar correções existentes e recriar
+  document.getElementById('reg-rounds').innerHTML = '';
+  regRoundCount = 0;
+
+  if (r.correcoes && r.correcoes.length > 0) {
+    for (const c of r.correcoes) {
+      addRegRound();
+      const n = regRoundCount;
+      document.getElementById('reg-obs-' + n).value = c.obs || '';
+      document.getElementById('reg-calco-ml-' + n).value = c.calcoML || '';
+      document.getElementById('reg-calco-tucho-' + n).value = c.calcoTucho || '';
+      document.getElementById('reg-ah-' + n).value = c.ah || '';
+      document.getElementById('reg-pc-' + n).value = c.pc || '';
+      document.getElementById('reg-ret-' + n).value = c.ret || '';
+      document.getElementById('reg-pre-' + n).value = c.pre || '';
+      document.getElementById('reg-ml-' + n).value = c.ml || '';
+      document.getElementById('reg-cp-' + n).value = c.cp || '';
+      document.getElementById('reg-res-' + n).value = c.resultado || '';
+    }
+  }
+
+  // Remover do storage e db
+  const cod = card.getAttribute('data-cod');
+  const hora = card.getAttribute('data-hora');
+  const regs = getRegulagens().filter(x => !(x.cod === cod && x.hora === hora));
+  saveRegulagens(regs);
+  dbDeleteRegulagem(cod, hora);
+  card.remove();
+
+  // Ir para aba Regulagem
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelector('[data-tab="regulagem"]').classList.add('active');
+  document.getElementById('panel-regulagem').classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  showToast('Dados carregados para edição');
+}
+
+function excluirRegulagem(cardId) {
+  const card = document.getElementById(cardId);
+  const cod = card.getAttribute('data-cod');
+  const hora = card.getAttribute('data-hora');
+  card.style.opacity = '0'; card.style.transform = 'translateX(40px)';
+  card.style.transition = 'all 0.3s ease';
+  setTimeout(() => card.remove(), 300);
+  const regs = getRegulagens().filter(r => !(r.cod === cod && r.hora === hora));
+  saveRegulagens(regs);
+  dbDeleteRegulagem(cod, hora);
+  showToast('Regulagem excluída');
+}
+
+async function carregarRegulagens() {
+  const regs = getRegulagens();
+  if (regs.length > 0) {
+    regs.reverse().forEach(r => adicionarCardRegulagem(r, false));
+    sincronizarRegulagens();
+    return;
+  }
+  const dbRegs = await dbLoadRegulagens();
+  if (dbRegs.length > 0) {
+    saveRegulagens(dbRegs);
+    dbRegs.reverse().forEach(r => adicionarCardRegulagem(r, false));
+  }
+}
+
+async function sincronizarRegulagens() {
+  if (!artDB) return;
+  try {
+    const locais = getRegulagens();
+    const dbRegs = await dbLoadRegulagens();
+    const localKeys = new Set(locais.map(r => r.cod + '|' + r.hora));
+    const dbKeys = new Set(dbRegs.map(r => r.cod + '|' + r.hora));
+    for (const r of locais) {
+      if (!dbKeys.has(r.cod + '|' + r.hora)) {
+        const id = 'reg_' + Date.now().toString(36) + Math.random().toString(36).substr(2,6);
+        await artDB.collection("regulagens").doc(id).set(r);
+      }
+    }
+    let novos = false;
+    for (const r of dbRegs) {
+      if (!localKeys.has(r.cod + '|' + r.hora)) { locais.push(r); novos = true; }
+    }
+    if (novos) {
+      saveRegulagens(locais);
+      document.getElementById('lista-regulagens').innerHTML = '';
+      locais.reverse().forEach(r => adicionarCardRegulagem(r, false));
+    }
+  } catch(e) {}
+}
+
+// ====== VERIFICAÇÃO DE CALÇOS ======
+// Variável para guardar os testes aprovados encontrados e suas stats
+let verifAprovados = [];
+let verifStats = {};
+
+// parseNum igual ao da aba Calço Ideal
+function verifParseNum(v) {
+  if (!v && v !== 0) return NaN;
+  return parseFloat(String(v).replace(',', '.'));
+}
+
+// Buscar com Enter
+document.getElementById('verif-busca').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') buscarVerificacao();
+});
+
+async function buscarVerificacao() {
+  const cod = document.getElementById('verif-busca').value.trim();
+  if (!cod) {
+    showStatus('status-verificacao', 'error', 'Digite o código do injetor');
+    return;
+  }
+
+  // 1. Buscar em localStorage (match exato, igual aba Calço Ideal)
+  let encontrados = getTestesStorage().filter(t => t.cod === cod);
+
+  // 2. Se não achou exato, tentar parcial
+  if (encontrados.length === 0) {
+    encontrados = getTestesStorage().filter(t => t.cod && t.cod.includes(cod));
+  }
+
+  // 3. Se não achou, tentar Artifact DB
+  if (encontrados.length === 0 && artDB) {
+    try {
+      showStatus('status-verificacao', 'info', '🔍 Buscando dados...');
+      const snap = await artDB.collection("testes").where("cod","==",cod).get();
+      encontrados = snap.docs.filter(d => d.exists).map(d => d.data());
+    } catch(e) {}
+  }
+
+  if (encontrados.length === 0) {
+    showStatus('status-verificacao', 'error', `Nenhum teste encontrado para "${cod}"`);
+    document.getElementById('verif-ref').style.display = 'none';
+    return;
+  }
+
+  verifAprovados = encontrados;
+  document.getElementById('verif-ref').style.display = 'block';
+
+  // Calcular stats usando a mesma lógica de renderCalco (aba Calço Ideal)
+  verifStats = calcularStatsVerif(encontrados);
+
+  const params = [
+    { key: 'calcoML', label: 'Calço ML', un: 'mm' },
+    { key: 'calcoTucho', label: 'Calço Tucho', un: 'mm' },
+    { key: 'ahGap', label: 'AH/Gap', un: '' }
+  ];
+
+  let html = `<div class="verif-diag" style="border-left-color:var(--accent)">
+    <div class="verif-diag-title" style="color:var(--accent)">📋 Referência — ${encontrados.length} teste(s) aprovado(s) para ${encontrados[0].cod}</div>
+    <div style="margin-top:12px">
+      <div class="verif-diag-row" style="font-weight:700;color:var(--text2);font-size:12px">
+        <span class="verif-diag-label">Parâmetro</span>
+        <span class="verif-diag-val">Mín</span>
+        <span class="verif-diag-val">Máx</span>
+        <span class="verif-diag-val">Média</span>
+      </div>`;
+
+  params.forEach(p => {
+    const s = verifStats[p.key];
+    if (s) {
+      const unidade = p.un ? ' ' + p.un : '';
+      html += `<div class="verif-diag-row">
+        <span class="verif-diag-label">${p.label}</span>
+        <span class="verif-diag-val">${s.min.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:3})}${unidade}</span>
+        <span class="verif-diag-val">${s.max.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:3})}${unidade}</span>
+        <span class="verif-diag-val" style="color:var(--accent)">${s.media.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:3})}${unidade}</span>
+      </div>`;
+    } else {
+      html += `<div class="verif-diag-row">
+        <span class="verif-diag-label">${p.label}</span>
+        <span class="verif-diag-val">—</span><span class="verif-diag-val">—</span><span class="verif-diag-val">—</span>
+      </div>`;
+    }
+  });
+
+  html += '</div></div>';
+  document.getElementById('verif-ref-info').innerHTML = html;
+  showStatus('status-verificacao', 'success', `${encontrados.length} teste(s) encontrado(s) — digite seus calços e compare`);
+}
+
+function calcularStatsVerif(testes) {
+  const keys = ['calcoML', 'calcoTucho', 'ahGap'];
+  const result = {};
+  keys.forEach(key => {
+    const vals = testes.map(t => verifParseNum(t[key])).filter(v => !isNaN(v) && v > 0);
+    if (vals.length > 0) {
+      result[key] = {
+        min: Math.min(...vals),
+        max: Math.max(...vals),
+        media: vals.reduce((a, b) => a + b, 0) / vals.length,
+        valores: vals
+      };
+    }
+  });
+  return result;
+}
+
+function compararCalcos() {
+  if (verifAprovados.length === 0) {
+    showStatus('status-verificacao', 'error', 'Busque um injetor primeiro');
+    return;
+  }
+
+  const params = [
+    { key: 'calcoML', inputId: 'verif-meu-calcoML', statusId: 'verif-status-calcoML' },
+    { key: 'calcoTucho', inputId: 'verif-meu-calcoTucho', statusId: 'verif-status-calcoTucho' },
+    { key: 'ahGap', inputId: 'verif-meu-ahGap', statusId: 'verif-status-ahGap' }
+  ];
+
+  let preenchidos = 0;
+  params.forEach(p => {
+    const val = verifParseNum(document.getElementById(p.inputId).value);
+    const span = document.getElementById(p.statusId);
+    const s = verifStats[p.key];
+
+    if (isNaN(val) || !s) {
+      span.textContent = '';
+      return;
+    }
+    preenchidos++;
+    if (val >= s.min && val <= s.max) {
+      span.innerHTML = '<span style="color:#22c55e">✅ OK</span>';
+    } else {
+      span.innerHTML = '<span style="color:#ef4444">❌ Errado</span>';
+    }
+  });
+
+  if (preenchidos === 0) {
+    showStatus('status-verificacao', 'error', 'Preencha pelo menos um valor');
+  }
+}
+
+// carregarFaixasDB não é mais necessário mas mantemos vazio para não quebrar initDB
+async function carregarFaixasDB() {}
 </script>
 </body>
 </html>
