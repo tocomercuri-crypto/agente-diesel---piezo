@@ -536,6 +536,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
     <div id="plano-titulo" style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:16px"></div>
     <div id="plano-barras"></div>
     <div id="plano-tabela" style="margin-top:20px"></div>
+    <div id="plano-melhores" style="margin-top:24px"></div>
   </div>
 
   <div id="plano-lista" style="margin-top:24px">
@@ -2022,6 +2023,131 @@ function renderPlano(cod, plano) {
   });
   tbl += '</tbody></table>';
   tabelaDiv.innerHTML = tbl;
+
+  // Melhores casos — buscar testes que ficaram 100% na linha azul
+  carregarMelhoresCasos(cod, plano);
+}
+
+function pNum(v) { return parseFloat(String(v).replace(',', '.')); }
+
+function carregarMelhoresCasos(cod, plano) {
+  const div = document.getElementById('plano-melhores');
+  div.innerHTML = '<p style="color:var(--text3);font-size:13px;margin-top:8px">Carregando testes...</p>';
+
+  // Mapear passos para campos do teste
+  const campoMap = [
+    { passo: 'Plena Carga (PC)', campo: 'pcVazao' },
+    { passo: 'Retorno (Ret)', campo: 'retVazao' },
+    { passo: 'Pré-injeção (Pré)', campo: 'preVazao' },
+    { passo: 'Marcha Lenta (ML)', campo: 'mlVazao' },
+    { passo: 'Carga Parcial (CP)', campo: 'cpVazao' }
+  ];
+
+  // Pegar testes do localStorage
+  const testes = getTestesStorage().filter(t => t.cod === cod || t.codigoBosch === cod);
+
+  // Pegar testes do artifact db
+  let dbTestes = [];
+  const fetchDB = (window.cowork && window.cowork.db)
+    ? window.cowork.db.query('testes', { where: [{ field: 'cod', op: '==', value: cod }] })
+        .then(r => { dbTestes = (r.docs || r || []).map(d => d.data || d); })
+        .catch(() => {})
+    : Promise.resolve();
+
+  fetchDB.then(() => {
+    const todos = [...testes, ...dbTestes];
+    // Deduplicar por codificação
+    const vistos = new Set();
+    const unicos = [];
+    todos.forEach(t => {
+      const key = t.codificacao || t.cod || Math.random();
+      if (!vistos.has(key)) { vistos.add(key); unicos.push(t); }
+    });
+
+    if (unicos.length === 0) {
+      div.innerHTML = '<p style="color:var(--text3);font-size:13px">Nenhum teste encontrado para este injetor.</p>';
+      return;
+    }
+
+    // Classificar cada teste
+    const azuis = [];
+    const verdes = [];
+    unicos.forEach(t => {
+      let todosAzul = true;
+      let todosVerde = true;
+      const resultados = [];
+
+      campoMap.forEach((cm, i) => {
+        const val = pNum(t[cm.campo]);
+        const p = plano.passos[i];
+        if (!p || isNaN(val)) { todosAzul = false; todosVerde = false; return; }
+
+        let classe = 'reprovado';
+        if (val >= p.azulMin && val <= p.azulMax) classe = 'azul';
+        else if (val >= p.verdMin && val <= p.verdMax) { classe = 'verde'; todosAzul = false; }
+        else { todosAzul = false; todosVerde = false; }
+
+        resultados.push({ nome: cm.passo, val, classe });
+      });
+
+      if (todosAzul) azuis.push({ t, resultados });
+      else if (todosVerde) verdes.push({ t, resultados });
+    });
+
+    if (azuis.length === 0) {
+      div.innerHTML = `<div class="section-title" style="color:#3b82f6">🏆 Melhores Casos — Linha Azul</div>
+        <p style="color:var(--text3);font-size:13px">Nenhum teste ficou 100% na linha azul.</p>`;
+      return;
+    }
+
+    let html = `<div class="section-title" style="color:#3b82f6">🏆 Melhores Casos — Linha Azul (${azuis.length} de ${unicos.length} testes)</div>`;
+
+    azuis.forEach((item, idx) => {
+      const t = item.t;
+      html += `<div style="background:var(--surface);border:1px solid rgba(59,130,246,0.3);border-radius:var(--radius);padding:14px;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span style="font-size:14px;font-weight:700;color:var(--text)">${t.codificacao || '—'}</span>
+          <span style="font-size:11px;background:rgba(59,130,246,0.15);color:#3b82f6;padding:3px 10px;border-radius:20px;font-weight:600">100% AZUL</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:12px;margin-bottom:10px">
+          <div><span style="color:var(--text3)">Calço ML:</span> <strong>${t.calcoML || '—'}</strong></div>
+          <div><span style="color:var(--text3)">Calço Tucho:</span> <strong>${t.calcoTucho || '—'}</strong></div>
+          <div><span style="color:var(--text3)">AH/Gap:</span> <strong>${t.ahGap || '—'}</strong></div>
+        </div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">`;
+
+      item.resultados.forEach(r => {
+        html += `<span style="font-size:11px;padding:3px 8px;border-radius:4px;background:rgba(59,130,246,0.12);color:#3b82f6;font-weight:500">${r.nome.split('(')[1]?.replace(')','') || r.nome} ${r.val}</span>`;
+      });
+
+      html += `</div></div>`;
+    });
+
+    // Resumo das faixas ideais
+    if (azuis.length >= 2) {
+      const vals = { calcoML: [], calcoTucho: [], ahGap: [] };
+      azuis.forEach(item => {
+        const t = item.t;
+        if (t.calcoML) vals.calcoML.push(pNum(t.calcoML));
+        if (t.calcoTucho) vals.calcoTucho.push(pNum(t.calcoTucho));
+        if (t.ahGap) vals.ahGap.push(pNum(t.ahGap));
+      });
+
+      const faixa = arr => arr.length ? `${Math.min(...arr).toFixed(3)} – ${Math.max(...arr).toFixed(3)}` : '—';
+      const faixaInt = arr => arr.length ? `${Math.min(...arr)} – ${Math.max(...arr)}` : '—';
+
+      html += `<div style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:var(--radius);padding:14px;margin-top:12px">
+        <div style="font-size:13px;font-weight:700;color:#3b82f6;margin-bottom:10px">📐 Faixas Ideais (baseado nos ${azuis.length} testes azuis)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:13px">
+          <div><span style="color:var(--text3)">Calço ML</span><br><strong>${faixa(vals.calcoML)}</strong></div>
+          <div><span style="color:var(--text3)">Calço Tucho</span><br><strong>${faixa(vals.calcoTucho)}</strong></div>
+          <div><span style="color:var(--text3)">AH/Gap</span><br><strong>${faixaInt(vals.ahGap)}</strong></div>
+        </div>
+      </div>`;
+    }
+
+    div.innerHTML = html;
+  });
 }
 
 function listarPlanos() {
