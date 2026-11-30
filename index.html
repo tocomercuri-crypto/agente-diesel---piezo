@@ -1969,7 +1969,8 @@ function renderPlano(cod, plano) {
   barrasDiv.innerHTML = '';
 
   plano.passos.forEach(p => {
-    const margin = 5;
+    const greenRange = p.verdMax - p.verdMin;
+    const margin = greenRange * 0.12;
     const totalMin = p.verdMin - margin;
     const totalMax = p.verdMax + margin;
     const range = totalMax - totalMin;
