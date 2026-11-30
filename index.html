@@ -26,8 +26,9 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 .header p{font-size:11px;color:var(--text2);margin-top:2px;letter-spacing:0.5px;text-transform:uppercase}
 
 /* TABS */
-.tabs{display:flex;gap:0;background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px}
-.tab{padding:14px 20px;font-size:13px;font-weight:600;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;user-select:none}
+.tabs{display:flex;gap:0;background:var(--surface);border-bottom:1px solid var(--border);padding:0 8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:12px 14px;font-size:12px;font-weight:600;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;user-select:none;white-space:nowrap;flex-shrink:0}
 .tab:hover{color:var(--text2)}
 .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
 
@@ -227,6 +228,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
   <div class="tab" data-tab="calco">Calço Ideal</div>
   <div class="tab" data-tab="regulagem">Regulagem</div>
   <div class="tab" data-tab="verificacao">Verificação</div>
+  <div class="tab" data-tab="planos">Planos de Teste</div>
 </div>
 
 <!-- CHAT -->
@@ -513,6 +515,32 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
     <div class="field"><label>Calço do Tucho (mm)</label><div style="display:flex;gap:10px;align-items:center"><input type="text" id="verif-meu-calcoTucho" placeholder="2.60" inputmode="decimal" style="width:100px;flex:none"><span id="verif-status-calcoTucho" style="font-weight:700;font-size:15px"></span></div></div>
     <div class="field"><label>AH / Gap</label><div style="display:flex;gap:10px;align-items:center"><input type="text" id="verif-meu-ahGap" placeholder="30" inputmode="decimal" style="width:100px;flex:none"><span id="verif-status-ahGap" style="font-weight:700;font-size:15px"></span></div></div>
     <button class="btn btn-primary" onclick="compararCalcos()" style="width:100%;margin-top:8px">✔ Comparar</button>
+  </div>
+</div>
+
+<div class="panel" id="panel-planos">
+  <div id="status-planos" class="status"></div>
+
+  <div class="section-title">Planos de Teste</div>
+  <p style="color:var(--text2);font-size:13px;margin:-8px 0 16px">Faixas de aprovação por injetor. <strong style="color:#3b82f6">Azul</strong> = excelente (centro). <strong style="color:#22c55e">Verde</strong> = aprovado. Fora = reprovado.</p>
+
+  <div class="field">
+    <label>Código Bosch do Injetor</label>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="plano-busca" placeholder="ex: 0445117084" inputmode="text" style="flex:1">
+      <button class="btn btn-primary" onclick="buscarPlano()" style="width:auto;padding:10px 20px">🔍</button>
+    </div>
+  </div>
+
+  <div id="plano-resultado" style="display:none;margin-top:16px">
+    <div id="plano-titulo" style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:16px"></div>
+    <div id="plano-barras"></div>
+    <div id="plano-tabela" style="margin-top:20px"></div>
+  </div>
+
+  <div id="plano-lista" style="margin-top:24px">
+    <div class="section-title">Injetores Cadastrados</div>
+    <div id="plano-lista-items" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
 </div>
 
@@ -1884,6 +1912,137 @@ function compararCalcos() {
 
 // carregarFaixasDB não é mais necessário mas mantemos vazio para não quebrar initDB
 async function carregarFaixasDB() {}
+
+// ======= PLANOS DE TESTE =======
+const PLANOS_TESTE = {
+  '0445117084': {
+    nome: '0445117084 — VW Amarok 3.0 V6',
+    unidade: 'mm³/inj',
+    passos: [
+      { nome: 'Plena Carga (PC)', verdMin: 40.8, azulMin: 43.6, azulMax: 47.6, verdMax: 50.4 },
+      { nome: 'Retorno (Ret)',     verdMin: 4.5,  azulMin: 9.1,  azulMax: 15.4, verdMax: 20.0 },
+      { nome: 'Pré-injeção (Pré)', verdMin: 0.3,  azulMin: 1.0,  azulMax: 2.0,  verdMax: 2.7 },
+      { nome: 'Marcha Lenta (ML)', verdMin: 2.5,  azulMin: 4.0,  azulMax: 6.0,  verdMax: 7.5 },
+      { nome: 'Carga Parcial (CP)',verdMin: 14.2, azulMin: 16.6, azulMax: 19.8, verdMax: 22.2 }
+    ]
+  }
+};
+
+function getPlanoFromDB() {
+  // Try loading from artifact db if available
+  if (window.cowork && window.cowork.db) {
+    return window.cowork.db.list({ prefix: 'plano_teste_' }).then(items => {
+      const planos = {};
+      items.forEach(item => {
+        const cod = item.key.replace('plano_teste_', '');
+        try { planos[cod] = JSON.parse(item.value); } catch(e) {}
+      });
+      return planos;
+    }).catch(() => ({}));
+  }
+  return Promise.resolve({});
+}
+
+function getAllPlanos() {
+  const local = JSON.parse(localStorage.getItem('planos_teste') || '{}');
+  return { ...PLANOS_TESTE, ...local };
+}
+
+function buscarPlano() {
+  const cod = document.getElementById('plano-busca').value.trim();
+  if (!cod) { showStatus('status-planos', 'error', 'Digite o código do injetor'); return; }
+
+  const planos = getAllPlanos();
+  const plano = planos[cod];
+  if (!plano) {
+    showStatus('status-planos', 'error', `Plano de teste não encontrado para ${cod}`);
+    return;
+  }
+  renderPlano(cod, plano);
+}
+
+function renderPlano(cod, plano) {
+  document.getElementById('plano-resultado').style.display = 'block';
+  document.getElementById('plano-titulo').textContent = plano.nome || cod;
+
+  const barrasDiv = document.getElementById('plano-barras');
+  barrasDiv.innerHTML = '';
+
+  plano.passos.forEach(p => {
+    const margin = 5;
+    const totalMin = p.verdMin - margin;
+    const totalMax = p.verdMax + margin;
+    const range = totalMax - totalMin;
+
+    const pct = v => ((v - totalMin) / range * 100).toFixed(1);
+
+    const verdLeft = pct(p.verdMin);
+    const verdWidth = (pct(p.verdMax) - verdLeft).toFixed(1);
+    const azulLeft = pct(p.azulMin);
+    const azulWidth = (pct(p.azulMax) - azulLeft).toFixed(1);
+
+    const html = `
+      <div style="margin-bottom:18px">
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px">${p.nome}</div>
+        <div style="position:relative;height:32px;background:rgba(239,68,68,0.15);border-radius:6px;overflow:hidden;border:1px solid rgba(239,68,68,0.2)">
+          <div style="position:absolute;top:0;bottom:0;left:${verdLeft}%;width:${verdWidth}%;background:rgba(34,197,94,0.25);border-left:2px solid #22c55e;border-right:2px solid #22c55e"></div>
+          <div style="position:absolute;top:0;bottom:0;left:${azulLeft}%;width:${azulWidth}%;background:rgba(59,130,246,0.35);border-left:2px solid #3b82f6;border-right:2px solid #3b82f6"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:3px">
+          <span style="color:#ef4444">&lt;${p.verdMin}</span>
+          <span style="color:#22c55e">${p.verdMin}</span>
+          <span style="color:#3b82f6">${p.azulMin}</span>
+          <span style="color:#3b82f6">${p.azulMax}</span>
+          <span style="color:#22c55e">${p.verdMax}</span>
+          <span style="color:#ef4444">&gt;${p.verdMax}</span>
+        </div>
+      </div>`;
+    barrasDiv.innerHTML += html;
+  });
+
+  // Tabela de valores
+  const tabelaDiv = document.getElementById('plano-tabela');
+  let tbl = `<table style="width:100%;border-collapse:collapse;font-size:12px">
+    <thead><tr style="border-bottom:2px solid var(--border)">
+      <th style="text-align:left;padding:8px 6px;color:var(--text2)">Passo</th>
+      <th style="text-align:center;padding:8px 4px;color:#22c55e">Verde Mín</th>
+      <th style="text-align:center;padding:8px 4px;color:#3b82f6">Azul Mín</th>
+      <th style="text-align:center;padding:8px 4px;color:#3b82f6">Azul Máx</th>
+      <th style="text-align:center;padding:8px 4px;color:#22c55e">Verde Máx</th>
+    </tr></thead><tbody>`;
+  plano.passos.forEach(p => {
+    tbl += `<tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:8px 6px;font-weight:600">${p.nome}</td>
+      <td style="text-align:center;padding:8px 4px">${p.verdMin}</td>
+      <td style="text-align:center;padding:8px 4px">${p.azulMin}</td>
+      <td style="text-align:center;padding:8px 4px">${p.azulMax}</td>
+      <td style="text-align:center;padding:8px 4px">${p.verdMax}</td>
+    </tr>`;
+  });
+  tbl += '</tbody></table>';
+  tabelaDiv.innerHTML = tbl;
+}
+
+function listarPlanos() {
+  const planos = getAllPlanos();
+  const div = document.getElementById('plano-lista-items');
+  const codigos = Object.keys(planos);
+  if (codigos.length === 0) {
+    div.innerHTML = '<p style="color:var(--text3);font-size:13px">Nenhum plano cadastrado.</p>';
+    return;
+  }
+  div.innerHTML = codigos.map(cod => `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;cursor:pointer;transition:border-color .2s"
+         onclick="document.getElementById('plano-busca').value='${cod}';buscarPlano()"
+         onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+      <div style="font-size:14px;font-weight:600;color:var(--text)">${cod}</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:2px">${planos[cod].nome || ''} — ${planos[cod].passos.length} passos</div>
+    </div>
+  `).join('');
+}
+
+// Init planos on load
+document.addEventListener('DOMContentLoaded', () => { setTimeout(listarPlanos, 500); });
 </script>
 </body>
 </html>
