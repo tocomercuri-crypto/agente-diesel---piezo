@@ -104,6 +104,12 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 .chat-input-area textarea{flex:1;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;font-family:inherit;resize:none;outline:none;min-height:48px;max-height:120px;transition:border-color .2s}
 .chat-input-area textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
 .chat-send-btn{width:48px!important;height:48px;min-height:48px;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);flex-shrink:0}
+.chat-photo-btn{width:48px!important;height:48px;min-height:48px;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);flex-shrink:0;background:var(--surface2);border:1px solid var(--border);cursor:pointer;transition:all .2s}
+.chat-photo-btn:hover{border-color:var(--accent);background:var(--accent-dim)}
+.chat-photo-preview{position:relative;margin-bottom:8px;display:none}
+.chat-photo-preview img{max-height:160px;max-width:100%;border-radius:var(--radius);border:1px solid var(--border)}
+.chat-photo-preview .photo-remove{position:absolute;top:4px;right:4px;width:24px;height:24px;background:rgba(0,0,0,0.7);border:none;border-radius:50%;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.chat-photo-preview .photo-remove:hover{background:var(--danger)}
 
 /* CONSULTA */
 .search-box{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -238,8 +244,16 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
       <div class="chat-bubble-content">Olá! Sou o <strong>Agente Diesel</strong>, especialista em injetores Piezo Bosch CRI3. Pergunte sobre regulagem, calços, codificação, diagnóstico — estou aqui para ajudar.</div>
     </div>
   </div>
+  <div class="chat-photo-preview" id="chat-photo-preview">
+    <img id="chat-photo-img" src="" alt="Foto">
+    <button class="photo-remove" onclick="removerFotoChat()" title="Remover foto">✕</button>
+  </div>
   <div class="chat-input-area">
-    <textarea id="chat-input" placeholder="Digite sua pergunta sobre injetores piezo..." rows="2"></textarea>
+    <input type="file" id="chat-photo-input" accept="image/*" capture="environment" style="display:none" onchange="previewFotoChat(this)">
+    <button class="chat-photo-btn" onclick="document.getElementById('chat-photo-input').click()" title="Enviar foto da bancada">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="var(--text2)"><path d="M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4z"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+    </button>
+    <textarea id="chat-input" placeholder="Digite sua pergunta ou envie uma foto..." rows="2"></textarea>
     <button class="btn btn-primary chat-send-btn" id="btn-chat-send" onclick="enviarChat()">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="white"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
     </button>
@@ -449,6 +463,16 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
     <div class="field">
       <label>AH / Gap</label>
       <input type="text" id="reg-ah" placeholder="ex: 0.050" inputmode="decimal">
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>Mola (mm)</label>
+      <input type="text" id="reg-mola" placeholder="ex: 4.50" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label>Agulha do Bico (mm)</label>
+      <input type="text" id="reg-agulha" placeholder="ex: 3.20" inputmode="decimal">
     </div>
   </div>
 
@@ -1232,6 +1256,27 @@ CONHECIMENTO TÉCNICO:
 Responda em português do Brasil. Seja prático e útil como um colega de bancada experiente.`;
 
 let chatHistory = [];
+let chatFotoBlob = null;
+
+function previewFotoChat(input) {
+  if (input.files && input.files[0]) {
+    const file = input.files[0];
+    chatFotoBlob = file;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('chat-photo-img').src = e.target.result;
+      document.getElementById('chat-photo-preview').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function removerFotoChat() {
+  chatFotoBlob = null;
+  document.getElementById('chat-photo-img').src = '';
+  document.getElementById('chat-photo-preview').style.display = 'none';
+  document.getElementById('chat-photo-input').value = '';
+}
 
 function adicionarBubble(tipo, texto) {
   const container = document.getElementById('chat-messages');
@@ -1246,13 +1291,24 @@ function adicionarBubble(tipo, texto) {
 async function enviarChat() {
   const input = document.getElementById('chat-input');
   const texto = input.value.trim();
-  if (!texto) return;
+  const temFoto = !!chatFotoBlob;
+  if (!texto && !temFoto) return;
 
   input.value = '';
   input.style.height = 'auto';
 
   // Bubble do usuário
-  adicionarBubble('user', texto);
+  if (temFoto && texto) {
+    adicionarBubble('user', '📷 Foto enviada\n' + texto);
+  } else if (temFoto) {
+    adicionarBubble('user', '📷 Foto enviada para análise');
+  } else {
+    adicionarBubble('user', texto);
+  }
+
+  // Capturar foto antes de limpar
+  const fotoParaEnviar = chatFotoBlob;
+  removerFotoChat();
 
   // Verificar se sample está disponível
   if (!chatSample) {
@@ -1264,7 +1320,8 @@ async function enviarChat() {
   const typingBubble = adicionarBubble('assistant typing', '● ● ●');
 
   // Montar contexto com dados reais dos testes e cadastros
-  chatHistory.push({ role: 'user', text: texto });
+  const msgUsuario = temFoto ? (texto || 'Foto enviada para análise') + ' [com foto anexada]' : texto;
+  chatHistory.push({ role: 'user', text: msgUsuario });
   if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
 
   // Buscar dados reais
@@ -1314,11 +1371,11 @@ async function enviarChat() {
     prompt += 'REGULAGENS DE CALÇOS REALIZADAS:\n';
     for (const r of regulagens) {
       let linha = `- Injetor: ${r.cod} | Data: ${r.hora || '-'}`;
-      linha += ` | Calços iniciais: ML=${r.calcoML||'-'} Tucho=${r.calcoTucho||'-'} AH=${r.ah||'-'}`;
+      linha += ` | Calços iniciais: ML=${r.calcoML||'-'} Tucho=${r.calcoTucho||'-'} AH=${r.ah||'-'} Mola=${r.mola||'-'} Agulha=${r.agulha||'-'}`;
       linha += ` | Resultado inicial: PC=${r.inicial?.pc||'-'} Ret=${r.inicial?.ret||'-'} Pré=${r.inicial?.pre||'-'} ML=${r.inicial?.ml||'-'} CP=${r.inicial?.cp||'-'} → ${r.inicial?.resultado === 'ok' ? 'APROVADO' : r.inicial?.resultado === 'nok' ? 'REPROVADO' : '?'}`;
       if (r.correcoes && r.correcoes.length > 0) {
         r.correcoes.forEach((c, i) => {
-          linha += ` | Correção #${i+1}: ${c.obs||'-'} → ML=${c.calcoML||'-'} Tucho=${c.calcoTucho||'-'} → PC=${c.pc||'-'} Ret=${c.ret||'-'} Pré=${c.pre||'-'} ML=${c.ml||'-'} CP=${c.cp||'-'} → ${c.resultado === 'ok' ? 'APROVADO' : c.resultado === 'nok' ? 'REPROVADO' : '?'}`;
+          linha += ` | Correção #${i+1}: ${c.obs||'-'} → ML=${c.calcoML||'-'} Tucho=${c.calcoTucho||'-'} Mola=${c.mola||'-'} Agulha=${c.agulha||'-'} → PC=${c.pc||'-'} Ret=${c.ret||'-'} Pré=${c.pre||'-'} ML=${c.ml||'-'} CP=${c.cp||'-'} → ${c.resultado === 'ok' ? 'APROVADO' : c.resultado === 'nok' ? 'REPROVADO' : '?'}`;
         });
       }
       linha += ` | Final: ${r.resultadoFinal === 'ok' ? 'APROVADO' : r.resultadoFinal === 'nok' ? 'REPROVADO' : 'PENDENTE'}`;
@@ -1356,6 +1413,14 @@ async function enviarChat() {
   for (const msg of chatHistory) {
     prompt += (msg.role === 'user' ? 'TÉCNICO: ' : 'AGENTE DIESEL: ') + msg.text + '\n';
   }
+  if (fotoParaEnviar) {
+    prompt += '\nO TÉCNICO ENVIOU UMA FOTO da bancada de teste ou do injetor. Analise a imagem com atenção:\n';
+    prompt += '- Se for uma tela de bancada de teste: leia os valores de vazão, tempo de resposta, pressão e identifique se estão dentro das faixas de aprovação.\n';
+    prompt += '- Se for um injetor ou peça: identifique o componente, estado, possíveis desgastes ou problemas visíveis.\n';
+    prompt += '- Se for um resultado impresso ou tela de software: extraia os dados numéricos e interprete.\n';
+    prompt += '- Compare os valores lidos com os planos de teste conhecidos (linha azul/verde) quando aplicável.\n';
+    prompt += '- Seja direto e técnico na análise.\n\n';
+  }
   prompt += '\nUse os dados dos testes e cadastros acima para responder de forma precisa. Responda à última mensagem do técnico:';
 
   const btn = document.getElementById('btn-chat-send');
@@ -1367,13 +1432,25 @@ async function enviarChat() {
     typingBubble.querySelector('.chat-bubble-content').textContent = '';
     typingBubble.classList.remove('typing');
 
-    const result = await chatSample(prompt, {
+    const sampleOpts = {
       onText: ({ text, delta }) => {
         resposta = text;
         typingBubble.querySelector('.chat-bubble-content').innerHTML = text.replace(/\n/g, '<br>');
         document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
       }
-    });
+    };
+
+    // Se tem foto, verificar suporte e enviar como imagem
+    if (fotoParaEnviar) {
+      try {
+        const limits = await chatSample.limits();
+        if (limits && limits.images) {
+          sampleOpts.images = [fotoParaEnviar];
+        }
+      } catch(e) {}
+    }
+
+    const result = await chatSample(prompt, sampleOpts);
 
     if (!resposta && result && result.text) {
       resposta = result.text;
@@ -1433,6 +1510,10 @@ function addRegRound() {
     <div class="row">
       <div class="field"><label>AH / Gap</label><input type="text" id="reg-ah-${n}" placeholder="novo valor" inputmode="decimal"></div>
     </div>
+    <div class="row">
+      <div class="field"><label>Mola (mm)</label><input type="text" id="reg-mola-${n}" placeholder="novo valor" inputmode="decimal"></div>
+      <div class="field"><label>Agulha do Bico (mm)</label><input type="text" id="reg-agulha-${n}" placeholder="novo valor" inputmode="decimal"></div>
+    </div>
     <div class="section-title" style="margin-top:12px">Novo Resultado (Bancada)</div>
     <div class="row">
       <div class="field"><label>PC Vazão (mm³/inj)</label><input type="text" id="reg-pc-${n}" placeholder="" inputmode="decimal"></div>
@@ -1468,6 +1549,8 @@ function limparRegulagem() {
   document.getElementById('reg-calco-ml').value = '';
   document.getElementById('reg-calco-tucho').value = '';
   document.getElementById('reg-ah').value = '';
+  document.getElementById('reg-mola').value = '';
+  document.getElementById('reg-agulha').value = '';
   document.getElementById('reg-pc0').value = '';
   document.getElementById('reg-ret0').value = '';
   document.getElementById('reg-pre0').value = '';
@@ -1488,6 +1571,8 @@ function salvarRegulagem() {
     calcoML: getVal('reg-calco-ml'),
     calcoTucho: getVal('reg-calco-tucho'),
     ah: getVal('reg-ah'),
+    mola: getVal('reg-mola'),
+    agulha: getVal('reg-agulha'),
     inicial: {
       pc: getVal('reg-pc0'), ret: getVal('reg-ret0'),
       pre: getVal('reg-pre0'), ml: getVal('reg-ml0'),
@@ -1506,6 +1591,8 @@ function salvarRegulagem() {
       calcoML: getVal('reg-calco-ml-' + i),
       calcoTucho: getVal('reg-calco-tucho-' + i),
       ah: getVal('reg-ah-' + i),
+      mola: getVal('reg-mola-' + i),
+      agulha: getVal('reg-agulha-' + i),
       pc: getVal('reg-pc-' + i), ret: getVal('reg-ret-' + i),
       pre: getVal('reg-pre-' + i), ml: getVal('reg-ml-' + i),
       cp: getVal('reg-cp-' + i), resultado: getVal('reg-res-' + i)
@@ -1523,12 +1610,12 @@ function salvarRegulagem() {
 
   // Enviar via sendPrompt para Google Sheets
   let msg = `REGULAGEM DE CALÇOS PIEZO:\nCódigo Bosch: ${cod}\n`;
-  msg += `Calços Iniciais: ML=${reg.calcoML||'-'} | Tucho=${reg.calcoTucho||'-'} | AH=${reg.ah||'-'}\n`;
+  msg += `Calços Iniciais: ML=${reg.calcoML||'-'} | Tucho=${reg.calcoTucho||'-'} | AH=${reg.ah||'-'} | Mola=${reg.mola||'-'} | Agulha=${reg.agulha||'-'}\n`;
   msg += `Resultado Inicial: PC=${reg.inicial.pc||'-'} | Ret=${reg.inicial.ret||'-'} | Pré=${reg.inicial.pre||'-'} | ML=${reg.inicial.ml||'-'} | CP=${reg.inicial.cp||'-'} → ${reg.inicial.resultado === 'ok' ? 'APROVADO' : reg.inicial.resultado === 'nok' ? 'REPROVADO' : '?'}\n`;
   reg.correcoes.forEach((c, i) => {
     msg += `--- Correção #${i+1} ---\n`;
     msg += `  Ação: ${c.obs || '-'}\n`;
-    msg += `  Novos Calços: ML=${c.calcoML||'-'} | Tucho=${c.calcoTucho||'-'} | AH=${c.ah||'-'}\n`;
+    msg += `  Novos Calços: ML=${c.calcoML||'-'} | Tucho=${c.calcoTucho||'-'} | AH=${c.ah||'-'} | Mola=${c.mola||'-'} | Agulha=${c.agulha||'-'}\n`;
     msg += `  Resultado: PC=${c.pc||'-'} | Ret=${c.ret||'-'} | Pré=${c.pre||'-'} | ML=${c.ml||'-'} | CP=${c.cp||'-'} → ${c.resultado === 'ok' ? 'APROVADO' : c.resultado === 'nok' ? 'REPROVADO' : '?'}\n`;
   });
   msg += `Resultado Final: ${reg.resultadoFinal === 'ok' ? 'APROVADO' : reg.resultadoFinal === 'nok' ? 'REPROVADO' : 'PENDENTE'}\n`;
@@ -1600,6 +1687,8 @@ function adicionarCardRegulagem(r, scroll = true) {
   if (r.calcoML) timeline += `<span>ML: <strong>${r.calcoML}</strong></span>`;
   if (r.calcoTucho) timeline += `<span>Tucho: <strong>${r.calcoTucho}</strong></span>`;
   if (r.ah) timeline += `<span>AH: <strong>${r.ah}</strong></span>`;
+  if (r.mola) timeline += `<span>Mola: <strong>${r.mola}</strong></span>`;
+  if (r.agulha) timeline += `<span>Agulha: <strong>${r.agulha}</strong></span>`;
   timeline += '</div>';
   // Resultados iniciais
   const ini = r.inicial;
@@ -1625,6 +1714,8 @@ function adicionarCardRegulagem(r, scroll = true) {
     if (c.calcoML) calcos += `<span>ML: <strong>${c.calcoML}</strong></span>`;
     if (c.calcoTucho) calcos += `<span>Tucho: <strong>${c.calcoTucho}</strong></span>`;
     if (c.ah) calcos += `<span>AH: <strong>${c.ah}</strong></span>`;
+    if (c.mola) calcos += `<span>Mola: <strong>${c.mola}</strong></span>`;
+    if (c.agulha) calcos += `<span>Agulha: <strong>${c.agulha}</strong></span>`;
     if (calcos) timeline += `<div class="reg-card-step-data">${calcos}</div>`;
     let vals = '';
     if (c.pc) vals += `<span>PC: <strong>${c.pc}</strong></span>`;
@@ -2109,10 +2200,11 @@ function carregarMelhoresCasos(cod, plano) {
           <span style="font-size:14px;font-weight:700;color:var(--text)">${t.codificacao || '—'}</span>
           <span style="font-size:11px;background:rgba(59,130,246,0.15);color:#3b82f6;padding:3px 10px;border-radius:20px;font-weight:600">100% AZUL</span>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:12px;margin-bottom:10px">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;font-size:12px;margin-bottom:10px">
           <div><span style="color:var(--text3)">Calço ML:</span> <strong>${t.calcoML || '—'}</strong></div>
           <div><span style="color:var(--text3)">Calço Tucho:</span> <strong>${t.calcoTucho || '—'}</strong></div>
           <div><span style="color:var(--text3)">AH/Gap:</span> <strong>${t.ahGap || '—'}</strong></div>
+          <div><span style="color:var(--text3)">Tempo:</span> <strong>${t.pcTempo ? t.pcTempo + ' μs' : '—'}</strong></div>
         </div>
         <div style="display:flex;gap:4px;flex-wrap:wrap">`;
 
