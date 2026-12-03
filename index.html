@@ -1596,25 +1596,33 @@ function atualizarBtnRepetirCalcos() {
 }
 
 function repetirCalcos() {
-  const regs = getRegulagens();
-  if (!regs.length) { showStatus('status-regulagem', 'error', 'Nenhuma regulagem anterior encontrada'); return; }
-  const ultima = regs[regs.length - 1];
-  // Pegar os calços finais: última correção ou iniciais
-  let calcos = { calcoML: ultima.calcoML, calcoTucho: ultima.calcoTucho, ah: ultima.ah, mola: ultima.mola, agulha: ultima.agulha };
-  if (ultima.correcoes && ultima.correcoes.length > 0) {
-    const uc = ultima.correcoes[ultima.correcoes.length - 1];
-    if (uc.calcoML) calcos.calcoML = uc.calcoML;
-    if (uc.calcoTucho) calcos.calcoTucho = uc.calcoTucho;
-    if (uc.ah) calcos.ah = uc.ah;
-    if (uc.mola) calcos.mola = uc.mola;
-    if (uc.agulha) calcos.agulha = uc.agulha;
+  try {
+    const regs = getRegulagens();
+    if (!regs.length) { showStatus('status-regulagem', 'error', 'Nenhuma regulagem anterior encontrada'); return; }
+    const ultima = regs[regs.length - 1];
+    // Pegar os calços finais: última correção ou iniciais
+    let calcos = { calcoML: ultima.calcoML || '', calcoTucho: ultima.calcoTucho || '', ah: ultima.ah || '', mola: ultima.mola || '', agulha: ultima.agulha || '' };
+    if (ultima.correcoes && ultima.correcoes.length > 0) {
+      const uc = ultima.correcoes[ultima.correcoes.length - 1];
+      if (uc.calcoML) calcos.calcoML = uc.calcoML;
+      if (uc.calcoTucho) calcos.calcoTucho = uc.calcoTucho;
+      if (uc.ah) calcos.ah = uc.ah;
+      if (uc.mola) calcos.mola = uc.mola;
+      if (uc.agulha) calcos.agulha = uc.agulha;
+    }
+    // Preencher código se vazio
+    if (!document.getElementById('reg-cod').value.trim() && ultima.cod) {
+      document.getElementById('reg-cod').value = ultima.cod;
+    }
+    document.getElementById('reg-calco-ml').value = calcos.calcoML;
+    document.getElementById('reg-calco-tucho').value = calcos.calcoTucho;
+    document.getElementById('reg-ah').value = calcos.ah;
+    document.getElementById('reg-mola').value = calcos.mola;
+    document.getElementById('reg-agulha').value = calcos.agulha;
+    showToast('Calços copiados: ML=' + calcos.calcoML + ' Tucho=' + calcos.calcoTucho);
+  } catch(e) {
+    showStatus('status-regulagem', 'error', 'Erro ao repetir calços: ' + e.message);
   }
-  document.getElementById('reg-calco-ml').value = calcos.calcoML || '';
-  document.getElementById('reg-calco-tucho').value = calcos.calcoTucho || '';
-  document.getElementById('reg-ah').value = calcos.ah || '';
-  document.getElementById('reg-mola').value = calcos.mola || '';
-  document.getElementById('reg-agulha').value = calcos.agulha || '';
-  showToast('Calços repetidos da última regulagem');
 }
 
 function salvarRegulagem() {
