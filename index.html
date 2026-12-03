@@ -512,7 +512,6 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
     <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer">
       <input type="checkbox" id="reg-troca-valvula" style="width:16px;height:16px;accent-color:#3b82f6;cursor:pointer"> Trocou Válvula
     </label>
-    <button type="button" id="btn-repetir-calcos" onclick="repetirCalcos()" style="margin-left:auto;padding:4px 10px;font-size:11px;background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3);border-radius:6px;cursor:pointer;white-space:nowrap;display:none">🔁 Repetir calços</button>
   </div>
 
   <div class="section-title">Correções</div>
@@ -1527,7 +1526,10 @@ function addRegRound() {
       <label>O que foi feito? (correção aplicada)</label>
       <textarea id="reg-obs-${n}" placeholder="ex: Troquei calço ML de 1.50 para 1.55 / Aumentei disco de 4 para 5..." rows="2"></textarea>
     </div>
-    <div class="section-title" style="margin-top:12px">Novos Calços</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
+      <div class="section-title" style="margin:0">Novos Calços</div>
+      <button type="button" onclick="repetirCalcos(${n})" style="padding:3px 10px;font-size:11px;background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3);border-radius:6px;cursor:pointer;white-space:nowrap">🔁 Repetir calços</button>
+    </div>
     <div class="row">
       <div class="field"><label>Calço ML (mm)</label><input type="text" id="reg-calco-ml-${n}" placeholder="novo valor" inputmode="decimal"></div>
       <div class="field"><label>Calço Tucho (mm)</label><input type="text" id="reg-calco-tucho-${n}" placeholder="novo valor" inputmode="decimal"></div>
@@ -1590,36 +1592,34 @@ function limparRegulagem() {
   showStatus('status-regulagem', 'info', 'Formulário limpo');
 }
 
-function atualizarBtnRepetirCalcos() {
-  const btn = document.getElementById('btn-repetir-calcos');
-  if (btn) btn.style.display = getRegulagens().length > 0 ? '' : 'none';
-}
 
-function repetirCalcos() {
+function repetirCalcos(n) {
   try {
-    const regs = getRegulagens();
-    if (!regs.length) { showStatus('status-regulagem', 'error', 'Nenhuma regulagem anterior encontrada'); return; }
-    const ultima = regs[regs.length - 1];
-    // Pegar os calços finais: última correção ou iniciais
-    let calcos = { calcoML: ultima.calcoML || '', calcoTucho: ultima.calcoTucho || '', ah: ultima.ah || '', mola: ultima.mola || '', agulha: ultima.agulha || '' };
-    if (ultima.correcoes && ultima.correcoes.length > 0) {
-      const uc = ultima.correcoes[ultima.correcoes.length - 1];
-      if (uc.calcoML) calcos.calcoML = uc.calcoML;
-      if (uc.calcoTucho) calcos.calcoTucho = uc.calcoTucho;
-      if (uc.ah) calcos.ah = uc.ah;
-      if (uc.mola) calcos.mola = uc.mola;
-      if (uc.agulha) calcos.agulha = uc.agulha;
+    // n = número da correção atual
+    // Copiar calços do passo anterior para a correção #n
+    let calcos = {};
+    if (n === 1) {
+      // Correção #1 → copiar dos campos iniciais (topo)
+      calcos.calcoML = document.getElementById('reg-calco-ml').value;
+      calcos.calcoTucho = document.getElementById('reg-calco-tucho').value;
+      calcos.ah = document.getElementById('reg-ah').value;
+      calcos.mola = document.getElementById('reg-mola').value;
+      calcos.agulha = document.getElementById('reg-agulha').value;
+    } else {
+      // Correção #n → copiar da correção #(n-1)
+      const prev = n - 1;
+      calcos.calcoML = document.getElementById('reg-calco-ml-' + prev)?.value || '';
+      calcos.calcoTucho = document.getElementById('reg-calco-tucho-' + prev)?.value || '';
+      calcos.ah = document.getElementById('reg-ah-' + prev)?.value || '';
+      calcos.mola = document.getElementById('reg-mola-' + prev)?.value || '';
+      calcos.agulha = document.getElementById('reg-agulha-' + prev)?.value || '';
     }
-    // Preencher código se vazio
-    if (!document.getElementById('reg-cod').value.trim() && ultima.cod) {
-      document.getElementById('reg-cod').value = ultima.cod;
-    }
-    document.getElementById('reg-calco-ml').value = calcos.calcoML;
-    document.getElementById('reg-calco-tucho').value = calcos.calcoTucho;
-    document.getElementById('reg-ah').value = calcos.ah;
-    document.getElementById('reg-mola').value = calcos.mola;
-    document.getElementById('reg-agulha').value = calcos.agulha;
-    showToast('Calços copiados: ML=' + calcos.calcoML + ' Tucho=' + calcos.calcoTucho);
+    document.getElementById('reg-calco-ml-' + n).value = calcos.calcoML;
+    document.getElementById('reg-calco-tucho-' + n).value = calcos.calcoTucho;
+    document.getElementById('reg-ah-' + n).value = calcos.ah;
+    document.getElementById('reg-mola-' + n).value = calcos.mola;
+    document.getElementById('reg-agulha-' + n).value = calcos.agulha;
+    showToast('Calços repetidos do passo anterior');
   } catch(e) {
     showStatus('status-regulagem', 'error', 'Erro ao repetir calços: ' + e.message);
   }
@@ -1709,8 +1709,7 @@ function saveRegulagens(lista) {
 function salvarRegulagemStorage(r) {
   const arr = getRegulagens(); arr.push(r); saveRegulagens(arr);
   dbSaveRegulagem(r);
-  atualizarBtnRepetirCalcos();
-}
+  }
 
 // Artifact DB
 async function dbSaveRegulagem(r) {
@@ -1893,24 +1892,21 @@ function excluirRegulagem(cardId) {
   saveRegulagens(regs);
   dbDeleteRegulagem(cod, hora);
   showToast('Regulagem excluída');
-  atualizarBtnRepetirCalcos();
-}
+  }
 
 async function carregarRegulagens() {
   const regs = getRegulagens();
   if (regs.length > 0) {
     regs.reverse().forEach(r => adicionarCardRegulagem(r, false));
     sincronizarRegulagens();
-    atualizarBtnRepetirCalcos();
-    return;
+        return;
   }
   const dbRegs = await dbLoadRegulagens();
   if (dbRegs.length > 0) {
     saveRegulagens(dbRegs);
     dbRegs.reverse().forEach(r => adicionarCardRegulagem(r, false));
   }
-  atualizarBtnRepetirCalcos();
-}
+  }
 
 async function sincronizarRegulagens() {
   if (!artDB) return;
