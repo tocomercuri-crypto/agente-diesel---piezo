@@ -2185,13 +2185,14 @@ function carregarMelhoresCasos(cod, plano) {
       else if (todosVerde) verdes.push({ t, resultados });
     });
 
-    if (azuis.length === 0) {
-      div.innerHTML = `<div class="section-title" style="color:#3b82f6">🏆 Melhores Casos — Linha Azul</div>
-        <p style="color:var(--text3);font-size:13px">Nenhum teste ficou 100% na linha azul.</p>`;
-      return;
-    }
+    let html = '';
 
-    let html = `<div class="section-title" style="color:#3b82f6">🏆 Melhores Casos — Linha Azul (${azuis.length} de ${unicos.length} testes)</div>`;
+    if (azuis.length === 0) {
+      html += `<div class="section-title" style="color:#3b82f6">🏆 Melhores Casos — Linha Azul</div>
+        <p style="color:var(--text3);font-size:13px;margin-bottom:16px">Nenhum teste ficou 100% na linha azul.</p>`;
+    } else {
+
+    html += `<div class="section-title" style="color:#3b82f6">🏆 Melhores Casos — Linha Azul (${azuis.length} de ${unicos.length} testes)</div>`;
 
     azuis.forEach((item, idx) => {
       const t = item.t;
@@ -2200,12 +2201,22 @@ function carregarMelhoresCasos(cod, plano) {
           <span style="font-size:14px;font-weight:700;color:var(--text)">${t.codificacao || '—'}</span>
           <span style="font-size:11px;background:rgba(59,130,246,0.15);color:#3b82f6;padding:3px 10px;border-radius:20px;font-weight:600">100% AZUL</span>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;font-size:12px;margin-bottom:10px">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:12px;margin-bottom:6px">
           <div><span style="color:var(--text3)">Calço ML:</span> <strong>${t.calcoML || '—'}</strong></div>
           <div><span style="color:var(--text3)">Calço Tucho:</span> <strong>${t.calcoTucho || '—'}</strong></div>
           <div><span style="color:var(--text3)">AH/Gap:</span> <strong>${t.ahGap || '—'}</strong></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:12px;margin-bottom:6px">
+          <div><span style="color:var(--text3)">Mola:</span> <strong>${t.mola ? t.mola + ' mm' : '—'}</strong></div>
+          <div><span style="color:var(--text3)">Prof. Bico:</span> <strong>${t.profBico ? t.profBico + ' mm' : '—'}</strong></div>
           <div><span style="color:var(--text3)">Tempo:</span> <strong>${t.pcTempo ? t.pcTempo + ' μs' : '—'}</strong></div>
         </div>
+        ${(() => {
+          const sVals = [t.calcoML, t.calcoTucho, t.mola, t.profBico].map(v => v ? parseFloat(String(v).replace(',','.')) : NaN);
+          const allValid = sVals.every(v => !isNaN(v));
+          const soma = allValid ? sVals.reduce((a,b) => a+b, 0).toFixed(3) : null;
+          return soma ? '<div style="font-size:12px;margin-bottom:10px;padding:6px 10px;background:rgba(59,130,246,0.1);border-radius:6px"><span style="color:var(--text3)">Soma dos Calços:</span> <strong style="color:#3b82f6">' + soma + ' mm</strong> <span style="color:var(--text3);font-size:10px">(ML + Tucho + Mola + Prof. Bico)</span></div>' : '<div style="margin-bottom:10px"></div>';
+        })()}
         <div style="display:flex;gap:4px;flex-wrap:wrap">`;
 
       item.resultados.forEach(r => {
@@ -2217,28 +2228,281 @@ function carregarMelhoresCasos(cod, plano) {
 
     // Resumo das faixas ideais
     if (azuis.length >= 2) {
-      const vals = { calcoML: [], calcoTucho: [], ahGap: [] };
+      const vals = { calcoML: [], calcoTucho: [], ahGap: [], mola: [], profBico: [], soma: [] };
       azuis.forEach(item => {
         const t = item.t;
         if (t.calcoML) vals.calcoML.push(pNum(t.calcoML));
         if (t.calcoTucho) vals.calcoTucho.push(pNum(t.calcoTucho));
         if (t.ahGap) vals.ahGap.push(pNum(t.ahGap));
+        if (t.mola) vals.mola.push(pNum(t.mola));
+        if (t.profBico) vals.profBico.push(pNum(t.profBico));
+        const sVals = [t.calcoML, t.calcoTucho, t.mola, t.profBico].map(v => v ? parseFloat(String(v).replace(',','.')) : NaN);
+        if (sVals.every(v => !isNaN(v))) vals.soma.push(sVals.reduce((a,b) => a+b, 0));
       });
 
       const faixa = arr => arr.length ? `${Math.min(...arr).toFixed(3)} – ${Math.max(...arr).toFixed(3)}` : '—';
       const faixaInt = arr => arr.length ? `${Math.min(...arr)} – ${Math.max(...arr)}` : '—';
+      const faixa2 = arr => arr.length ? `${Math.min(...arr).toFixed(2)} – ${Math.max(...arr).toFixed(2)}` : '—';
+      const moda = (arr, dec) => {
+        if (!arr.length) return '—';
+        const freq = {};
+        arr.forEach(v => { const k = v.toFixed(dec); freq[k] = (freq[k]||0) + 1; });
+        let maxF = 0, maxV = '';
+        Object.entries(freq).forEach(([k,f]) => { if (f > maxF) { maxF = f; maxV = k; } });
+        return maxF > 1 ? maxV + ' (' + maxF + 'x)' : arr[0].toFixed(dec) + ' (sem repetição)';
+      };
 
       html += `<div style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:var(--radius);padding:14px;margin-top:12px">
         <div style="font-size:13px;font-weight:700;color:#3b82f6;margin-bottom:10px">📐 Faixas Ideais (baseado nos ${azuis.length} testes azuis)</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:13px">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:13px;margin-bottom:8px">
           <div><span style="color:var(--text3)">Calço ML</span><br><strong>${faixa(vals.calcoML)}</strong></div>
           <div><span style="color:var(--text3)">Calço Tucho</span><br><strong>${faixa(vals.calcoTucho)}</strong></div>
           <div><span style="color:var(--text3)">AH/Gap</span><br><strong>${faixaInt(vals.ahGap)}</strong></div>
         </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:8px">
+          <div><span style="color:var(--text3)">Mola</span><br><strong>${faixa2(vals.mola)} mm</strong></div>
+          <div><span style="color:var(--text3)">Prof. Bico</span><br><strong>${faixa2(vals.profBico)} mm</strong></div>
+        </div>
+        <div style="font-size:13px;padding:8px 10px;background:rgba(59,130,246,0.12);border-radius:6px;text-align:center;margin-bottom:6px">
+          <span style="color:var(--text3)">Soma dos Calços (ML+Tucho+Mola+Prof.Bico)</span><br><strong style="color:#3b82f6;font-size:15px">${faixa(vals.soma)} mm</strong>
+        </div>
+        ${(() => {
+          if (vals.soma.length < 2) return '';
+          const sMin = Math.min(...vals.soma);
+          const sMax = Math.max(...vals.soma);
+          const range = sMax - sMin;
+          // Dividir em 3 zonas: baixa, central, alta
+          const t1 = sMin + range / 3;
+          const t2 = sMin + (range * 2) / 3;
+          const zonas = [
+            { nome: 'Baixa', min: sMin, max: t1, cor: 'var(--text3)', items: [] },
+            { nome: 'Central', min: t1, max: t2, cor: '#22c55e', items: [] },
+            { nome: 'Alta', min: t2, max: sMax + 0.001, cor: '#3b82f6', items: [] }
+          ];
+          vals.soma.forEach(v => {
+            if (v < t1) zonas[0].items.push(v);
+            else if (v < t2) zonas[1].items.push(v);
+            else zonas[2].items.push(v);
+          });
+          // Encontrar zona com mais testes
+          let maxZona = zonas[0];
+          zonas.forEach(z => { if (z.items.length > maxZona.items.length) maxZona = z; });
+          let zh = '<div style="padding:10px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:6px;margin-bottom:12px">';
+          zh += '<div style="font-size:11px;color:var(--text3);margin-bottom:8px">📊 DISTRIBUIÇÃO DA SOMA NOS TESTES AZUIS</div>';
+          zonas.forEach(z => {
+            const pct = ((z.items.length / vals.soma.length) * 100).toFixed(0);
+            const barW = Math.max(2, parseInt(pct));
+            const isMax = z === maxZona && z.items.length > 0;
+            const faixaLabel = z.items.length ? z.min.toFixed(3) + ' – ' + (z === zonas[2] ? sMax.toFixed(3) : z.max.toFixed(3)) : '—';
+            zh += '<div style="margin-bottom:6px">';
+            zh += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">';
+            zh += '<span style="font-size:12px;font-weight:' + (isMax ? '700' : '500') + ';color:' + (isMax ? z.cor : 'var(--text2)') + '">' + (isMax ? '⭐ ' : '') + z.nome + ' (' + faixaLabel + ')</span>';
+            zh += '<span style="font-size:11px;color:' + (isMax ? z.cor : 'var(--text3)') + '">' + z.items.length + '/' + vals.soma.length + ' (' + pct + '%)</span>';
+            zh += '</div>';
+            zh += '<div style="height:' + (isMax ? '12' : '6') + 'px;background:var(--surface2);border-radius:4px;overflow:hidden">';
+            zh += '<div style="width:' + barW + '%;height:100%;background:' + (isMax ? z.cor : 'var(--text3)') + ';border-radius:4px"></div>';
+            zh += '</div></div>';
+          });
+          if (maxZona.items.length > 0) {
+            zh += '<div style="margin-top:8px;padding:8px;background:rgba(34,197,94,0.1);border-radius:6px;text-align:center">';
+            zh += '<span style="font-size:11px;color:var(--text3)">Zona de maior acerto</span><br>';
+            zh += '<strong style="font-size:15px;color:#22c55e">' + maxZona.min.toFixed(3) + ' – ' + (maxZona === zonas[2] ? sMax.toFixed(3) : maxZona.max.toFixed(3)) + ' mm</strong>';
+            zh += '<br><span style="font-size:11px;color:var(--text2)">' + maxZona.items.length + ' de ' + vals.soma.length + ' testes azuis (' + ((maxZona.items.length/vals.soma.length)*100).toFixed(0) + '%)</span>';
+            zh += '</div>';
+          }
+          zh += '</div>';
+          return zh;
+        })()}
+        <div style="border-top:1px solid rgba(59,130,246,0.15);padding-top:12px">
+          <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px">🔍 Verificar Soma da Montagem</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="text" id="verificar-soma-input" placeholder="Digite a soma dos calços" inputmode="decimal"
+              style="flex:1;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;outline:none"
+              data-min="${vals.soma.length ? Math.min(...vals.soma).toFixed(3) : ''}" data-max="${vals.soma.length ? Math.max(...vals.soma).toFixed(3) : ''}">
+          </div>
+          <div id="verificar-soma-resultado" style="margin-top:8px"></div>
+        </div>
       </div>`;
     }
 
+    } // fim else azuis
+
+    // === SEÇÃO VERDE ===
+    if (verdes.length > 0) {
+      html += `<div class="section-title" style="color:#22c55e;margin-top:24px">✅ Casos Aprovados — Linha Verde (${verdes.length} de ${unicos.length} testes)</div>`;
+
+      verdes.forEach((item) => {
+        const t = item.t;
+        html += `<div style="background:var(--surface);border:1px solid rgba(34,197,94,0.3);border-radius:var(--radius);padding:14px;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <span style="font-size:14px;font-weight:700;color:var(--text)">${t.codificacao || '—'}</span>
+            <span style="font-size:11px;background:rgba(34,197,94,0.15);color:#22c55e;padding:3px 10px;border-radius:20px;font-weight:600">VERDE</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:12px;margin-bottom:6px">
+            <div><span style="color:var(--text3)">Calço ML:</span> <strong>${t.calcoML || '—'}</strong></div>
+            <div><span style="color:var(--text3)">Calço Tucho:</span> <strong>${t.calcoTucho || '—'}</strong></div>
+            <div><span style="color:var(--text3)">AH/Gap:</span> <strong>${t.ahGap || '—'}</strong></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:12px;margin-bottom:6px">
+            <div><span style="color:var(--text3)">Mola:</span> <strong>${t.mola ? t.mola + ' mm' : '—'}</strong></div>
+            <div><span style="color:var(--text3)">Prof. Bico:</span> <strong>${t.profBico ? t.profBico + ' mm' : '—'}</strong></div>
+            <div><span style="color:var(--text3)">Tempo:</span> <strong>${t.pcTempo ? t.pcTempo + ' μs' : '—'}</strong></div>
+          </div>
+          ${(() => {
+            const sV = [t.calcoML, t.calcoTucho, t.mola, t.profBico].map(v => v ? parseFloat(String(v).replace(',','.')) : NaN);
+            const allV = sV.every(v => !isNaN(v));
+            const sm = allV ? sV.reduce((a,b) => a+b, 0).toFixed(3) : null;
+            return sm ? '<div style="font-size:12px;margin-bottom:10px;padding:6px 10px;background:rgba(34,197,94,0.1);border-radius:6px"><span style="color:var(--text3)">Soma dos Calços:</span> <strong style="color:#22c55e">' + sm + ' mm</strong></div>' : '<div style="margin-bottom:10px"></div>';
+          })()}
+          <div style="display:flex;gap:4px;flex-wrap:wrap">`;
+
+        item.resultados.forEach(r => {
+          const cor = r.classe === 'azul' ? 'rgba(59,130,246,0.12);color:#3b82f6' : 'rgba(34,197,94,0.12);color:#22c55e';
+          html += `<span style="font-size:11px;padding:3px 8px;border-radius:4px;background:${cor};font-weight:500">${r.nome.split('(')[1]?.replace(')','') || r.nome} ${r.val}</span>`;
+        });
+
+        html += `</div></div>`;
+      });
+
+      // Faixas Ideais Verde
+      if (verdes.length >= 2) {
+        const vv = { calcoML: [], calcoTucho: [], ahGap: [], mola: [], profBico: [], soma: [] };
+        verdes.forEach(item => {
+          const t = item.t;
+          if (t.calcoML) vv.calcoML.push(pNum(t.calcoML));
+          if (t.calcoTucho) vv.calcoTucho.push(pNum(t.calcoTucho));
+          if (t.ahGap) vv.ahGap.push(pNum(t.ahGap));
+          if (t.mola) vv.mola.push(pNum(t.mola));
+          if (t.profBico) vv.profBico.push(pNum(t.profBico));
+          const sV = [t.calcoML, t.calcoTucho, t.mola, t.profBico].map(v => v ? parseFloat(String(v).replace(',','.')) : NaN);
+          if (sV.every(v => !isNaN(v))) vv.soma.push(sV.reduce((a,b) => a+b, 0));
+        });
+
+        const faixaV = arr => arr.length ? `${Math.min(...arr).toFixed(3)} – ${Math.max(...arr).toFixed(3)}` : '—';
+        const faixaIntV = arr => arr.length ? `${Math.min(...arr)} – ${Math.max(...arr)}` : '—';
+        const faixa2V = arr => arr.length ? `${Math.min(...arr).toFixed(2)} – ${Math.max(...arr).toFixed(2)}` : '—';
+
+        html += `<div style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:var(--radius);padding:14px;margin-top:12px">
+          <div style="font-size:13px;font-weight:700;color:#22c55e;margin-bottom:10px">📐 Faixas Verde (baseado nos ${verdes.length} testes verdes)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:13px;margin-bottom:8px">
+            <div><span style="color:var(--text3)">Calço ML</span><br><strong>${faixaV(vv.calcoML)}</strong></div>
+            <div><span style="color:var(--text3)">Calço Tucho</span><br><strong>${faixaV(vv.calcoTucho)}</strong></div>
+            <div><span style="color:var(--text3)">AH/Gap</span><br><strong>${faixaIntV(vv.ahGap)}</strong></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:8px">
+            <div><span style="color:var(--text3)">Mola</span><br><strong>${faixa2V(vv.mola)} mm</strong></div>
+            <div><span style="color:var(--text3)">Prof. Bico</span><br><strong>${faixa2V(vv.profBico)} mm</strong></div>
+          </div>
+          <div style="font-size:13px;padding:8px 10px;background:rgba(34,197,94,0.12);border-radius:6px;text-align:center;margin-bottom:6px">
+            <span style="color:var(--text3)">Soma dos Calços (ML+Tucho+Mola+Prof.Bico)</span><br><strong style="color:#22c55e;font-size:15px">${faixaV(vv.soma)} mm</strong>
+          </div>
+          ${(() => {
+            if (vv.soma.length < 2) return '';
+            const sMin = Math.min(...vv.soma);
+            const sMax = Math.max(...vv.soma);
+            const range = sMax - sMin;
+            const t1 = sMin + range / 3;
+            const t2 = sMin + (range * 2) / 3;
+            const zonas = [
+              { nome: 'Baixa', min: sMin, max: t1, cor: 'var(--text3)', items: [] },
+              { nome: 'Central', min: t1, max: t2, cor: '#22c55e', items: [] },
+              { nome: 'Alta', min: t2, max: sMax + 0.001, cor: '#f59e0b', items: [] }
+            ];
+            vv.soma.forEach(v => {
+              if (v < t1) zonas[0].items.push(v);
+              else if (v < t2) zonas[1].items.push(v);
+              else zonas[2].items.push(v);
+            });
+            let maxZ = zonas[0];
+            zonas.forEach(z => { if (z.items.length > maxZ.items.length) maxZ = z; });
+            let zh = '<div style="padding:10px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.15);border-radius:6px">';
+            zh += '<div style="font-size:11px;color:var(--text3);margin-bottom:8px">📊 DISTRIBUIÇÃO DA SOMA NOS TESTES VERDES</div>';
+            zonas.forEach(z => {
+              const pct = ((z.items.length / vv.soma.length) * 100).toFixed(0);
+              const barW = Math.max(2, parseInt(pct));
+              const isMax = z === maxZ && z.items.length > 0;
+              const fl = z.items.length ? z.min.toFixed(3) + ' – ' + (z === zonas[2] ? sMax.toFixed(3) : z.max.toFixed(3)) : '—';
+              zh += '<div style="margin-bottom:6px">';
+              zh += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">';
+              zh += '<span style="font-size:12px;font-weight:' + (isMax ? '700' : '500') + ';color:' + (isMax ? z.cor : 'var(--text2)') + '">' + (isMax ? '⭐ ' : '') + z.nome + ' (' + fl + ')</span>';
+              zh += '<span style="font-size:11px;color:' + (isMax ? z.cor : 'var(--text3)') + '">' + z.items.length + '/' + vv.soma.length + ' (' + pct + '%)</span>';
+              zh += '</div>';
+              zh += '<div style="height:' + (isMax ? '12' : '6') + 'px;background:var(--surface2);border-radius:4px;overflow:hidden">';
+              zh += '<div style="width:' + barW + '%;height:100%;background:' + (isMax ? z.cor : 'var(--text3)') + ';border-radius:4px"></div>';
+              zh += '</div></div>';
+            });
+            if (maxZ.items.length > 0) {
+              zh += '<div style="margin-top:8px;padding:8px;background:rgba(34,197,94,0.1);border-radius:6px;text-align:center">';
+              zh += '<span style="font-size:11px;color:var(--text3)">Zona de maior concentração</span><br>';
+              zh += '<strong style="font-size:15px;color:#22c55e">' + maxZ.min.toFixed(3) + ' – ' + (maxZ === zonas[2] ? sMax.toFixed(3) : maxZ.max.toFixed(3)) + ' mm</strong>';
+              zh += '<br><span style="font-size:11px;color:var(--text2)">' + maxZ.items.length + ' de ' + vv.soma.length + ' testes verdes (' + ((maxZ.items.length/vv.soma.length)*100).toFixed(0) + '%)</span>';
+              zh += '</div>';
+            }
+            zh += '</div>';
+            return zh;
+          })()}
+        </div>`;
+
+        // Verificar Soma Verde
+        html += `<div style="margin-top:10px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.15);border-radius:var(--radius);padding:14px">
+          <div style="font-size:13px;font-weight:700;color:#22c55e;margin-bottom:8px">🔍 Verificar Soma da Montagem (Verde)</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="text" id="verificar-soma-verde-input" placeholder="Digite a soma dos calços"
+              inputmode="decimal"
+              style="flex:1;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;outline:none"
+              data-min="${vv.soma.length ? Math.min(...vv.soma).toFixed(3) : ''}" data-max="${vv.soma.length ? Math.max(...vv.soma).toFixed(3) : ''}">
+          </div>
+          <div id="verificar-soma-verde-resultado" style="margin-top:8px"></div>
+        </div>`;
+      }
+    } else {
+      html += `<div class="section-title" style="color:#22c55e;margin-top:24px">✅ Casos Aprovados — Linha Verde</div>
+        <p style="color:var(--text3);font-size:13px">Nenhum teste ficou na linha verde (todos são azuis ou reprovados).</p>`;
+    }
+
+    // Renderizar tudo no DOM
     div.innerHTML = html;
+
+    // Listener verificação soma AZUL
+    const inpAzul = document.getElementById('verificar-soma-input');
+    if (inpAzul) {
+      inpAzul.addEventListener('input', function() {
+        const res = document.getElementById('verificar-soma-resultado');
+        const val = parseFloat(this.value.replace(',','.'));
+        const min = parseFloat(this.dataset.min);
+        const max = parseFloat(this.dataset.max);
+        if (isNaN(val) || !this.value.trim()) { res.innerHTML = ''; return; }
+        if (isNaN(min) || isNaN(max)) { res.innerHTML = '<span style="color:var(--text3);font-size:12px">Dados insuficientes</span>'; return; }
+        const dentro = val >= min && val <= max;
+        const diff = val < min ? (val - min).toFixed(3) : val > max ? '+' + (val - max).toFixed(3) : '0';
+        if (dentro) {
+          res.innerHTML = '<div style="background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);border-radius:8px;padding:10px;text-align:center"><span style="font-size:22px">✅</span><br><strong style="color:#22c55e;font-size:14px">DENTRO DA FAIXA AZUL</strong><br><span style="color:var(--text2);font-size:12px">' + val.toFixed(3) + ' mm está entre ' + min.toFixed(3) + ' e ' + max.toFixed(3) + '</span></div>';
+        } else {
+          res.innerHTML = '<div style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:10px;text-align:center"><span style="font-size:22px">❌</span><br><strong style="color:#ef4444;font-size:14px">FORA DA FAIXA AZUL</strong><br><span style="color:var(--text2);font-size:12px">' + val.toFixed(3) + ' mm — desvio: ' + diff + ' mm</span></div>';
+        }
+      });
+    }
+
+    // Listener verificação soma VERDE
+    const inpVerde = document.getElementById('verificar-soma-verde-input');
+    if (inpVerde) {
+      inpVerde.addEventListener('input', function() {
+        const res = document.getElementById('verificar-soma-verde-resultado');
+        const val = parseFloat(this.value.replace(',','.'));
+        const min = parseFloat(this.dataset.min);
+        const max = parseFloat(this.dataset.max);
+        if (isNaN(val) || !this.value.trim()) { res.innerHTML = ''; return; }
+        if (isNaN(min) || isNaN(max)) { res.innerHTML = '<span style="color:var(--text3);font-size:12px">Dados insuficientes</span>'; return; }
+        const dentro = val >= min && val <= max;
+        const diff = val < min ? (val - min).toFixed(3) : val > max ? '+' + (val - max).toFixed(3) : '0';
+        if (dentro) {
+          res.innerHTML = '<div style="background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);border-radius:8px;padding:10px;text-align:center"><span style="font-size:22px">✅</span><br><strong style="color:#22c55e;font-size:14px">DENTRO DA FAIXA VERDE</strong><br><span style="color:var(--text2);font-size:12px">' + val.toFixed(3) + ' mm está entre ' + min.toFixed(3) + ' e ' + max.toFixed(3) + '</span></div>';
+        } else {
+          res.innerHTML = '<div style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:10px;text-align:center"><span style="font-size:22px">❌</span><br><strong style="color:#ef4444;font-size:14px">FORA DA FAIXA VERDE</strong><br><span style="color:var(--text2);font-size:12px">' + val.toFixed(3) + ' mm — desvio: ' + diff + ' mm</span></div>';
+        }
+      });
+    }
+
   });
 }
 
@@ -2262,6 +2526,22 @@ function listarPlanos() {
 
 // Init planos on load
 document.addEventListener('DOMContentLoaded', () => { setTimeout(listarPlanos, 500); });
+
+// Enter → próximo campo em todos os inputs e textareas do app
+document.addEventListener('keydown', function(e) {
+  if (e.key !== 'Enter') return;
+  const el = e.target;
+  if (el.tagName === 'TEXTAREA') return; // textarea usa Enter para nova linha
+  if (el.tagName !== 'INPUT' && el.tagName !== 'SELECT') return;
+  e.preventDefault();
+  const form = el.closest('.tab-content');
+  if (!form) return;
+  const fields = Array.from(form.querySelectorAll('input, select, textarea'));
+  const idx = fields.indexOf(el);
+  if (idx >= 0 && idx < fields.length - 1) {
+    fields[idx + 1].focus();
+  }
+});
 </script>
 </body>
 </html>
