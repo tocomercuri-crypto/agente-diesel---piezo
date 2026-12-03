@@ -512,7 +512,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
     <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer">
       <input type="checkbox" id="reg-troca-valvula" style="width:16px;height:16px;accent-color:#3b82f6;cursor:pointer"> Trocou Válvula
     </label>
-    <button type="button" onclick="repetirCalcos()" style="margin-left:auto;padding:4px 10px;font-size:11px;background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3);border-radius:6px;cursor:pointer;white-space:nowrap">🔁 Repetir calços</button>
+    <button type="button" id="btn-repetir-calcos" onclick="repetirCalcos()" style="margin-left:auto;padding:4px 10px;font-size:11px;background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3);border-radius:6px;cursor:pointer;white-space:nowrap;display:none">🔁 Repetir calços</button>
   </div>
 
   <div class="section-title">Correções</div>
@@ -1581,6 +1581,11 @@ function limparRegulagem() {
   showStatus('status-regulagem', 'info', 'Formulário limpo');
 }
 
+function atualizarBtnRepetirCalcos() {
+  const btn = document.getElementById('btn-repetir-calcos');
+  if (btn) btn.style.display = getRegulagens().length > 0 ? '' : 'none';
+}
+
 function repetirCalcos() {
   const regs = getRegulagens();
   if (!regs.length) { showStatus('status-regulagem', 'error', 'Nenhuma regulagem anterior encontrada'); return; }
@@ -1687,6 +1692,7 @@ function saveRegulagens(lista) {
 function salvarRegulagemStorage(r) {
   const arr = getRegulagens(); arr.push(r); saveRegulagens(arr);
   dbSaveRegulagem(r);
+  atualizarBtnRepetirCalcos();
 }
 
 // Artifact DB
@@ -1870,6 +1876,7 @@ function excluirRegulagem(cardId) {
   saveRegulagens(regs);
   dbDeleteRegulagem(cod, hora);
   showToast('Regulagem excluída');
+  atualizarBtnRepetirCalcos();
 }
 
 async function carregarRegulagens() {
@@ -1877,6 +1884,7 @@ async function carregarRegulagens() {
   if (regs.length > 0) {
     regs.reverse().forEach(r => adicionarCardRegulagem(r, false));
     sincronizarRegulagens();
+    atualizarBtnRepetirCalcos();
     return;
   }
   const dbRegs = await dbLoadRegulagens();
@@ -1884,6 +1892,7 @@ async function carregarRegulagens() {
     saveRegulagens(dbRegs);
     dbRegs.reverse().forEach(r => adicionarCardRegulagem(r, false));
   }
+  atualizarBtnRepetirCalcos();
 }
 
 async function sincronizarRegulagens() {
