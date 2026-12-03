@@ -476,6 +476,24 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
     </div>
   </div>
 
+  <div class="section-title">Dados Elétricos</div>
+  <div class="row">
+    <div class="field">
+      <label>Capacitância (μF)</label>
+      <input type="text" id="reg-capacitancia" placeholder="ex: 3.2" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label>Resistência (kΩ)</label>
+      <input type="text" id="reg-resistencia" placeholder="ex: 200" inputmode="decimal">
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>Amperagem com Carga (mA)</label>
+      <input type="text" id="reg-amperagem" placeholder="ex: 11.5" inputmode="decimal">
+    </div>
+  </div>
+
   <div class="section-title">Resultado Inicial (Bancada)</div>
   <div class="test-block">
     <div class="row">
@@ -488,6 +506,9 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
     </div>
     <div class="row">
       <div class="field"><label>CP Vazão (mm³/inj)</label><input type="text" id="reg-cp0" placeholder="ex: 25.0" inputmode="decimal"></div>
+      <div class="field"><label>Tempo Resposta (μs)</label><input type="text" id="reg-tempo0" placeholder="ex: 280" inputmode="decimal"></div>
+    </div>
+    <div class="row">
       <div class="field">
         <label>Resultado</label>
         <select id="reg-res0">
@@ -678,7 +699,7 @@ let chatSample = null;
   carregarRegulagens();
   // Limpar campos da regulagem ao iniciar (evitar autocomplete do browser)
   setTimeout(() => {
-    ['reg-cod','reg-calco-ml','reg-calco-tucho','reg-ah','reg-mola','reg-agulha','reg-pc0','reg-ret0','reg-pre0','reg-ml0','reg-cp0','reg-obs'].forEach(id => {
+    ['reg-cod','reg-calco-ml','reg-calco-tucho','reg-ah','reg-mola','reg-agulha','reg-capacitancia','reg-resistencia','reg-amperagem','reg-pc0','reg-ret0','reg-pre0','reg-ml0','reg-cp0','reg-tempo0','reg-obs'].forEach(id => {
       const el = document.getElementById(id); if (el) el.value = '';
     });
     const res0 = document.getElementById('reg-res0'); if (res0) res0.value = '';
@@ -1552,6 +1573,9 @@ function addRegRound() {
     </div>
     <div class="row">
       <div class="field"><label>CP Vazão (mm³/inj)</label><input type="text" id="reg-cp-${n}" placeholder="" inputmode="decimal"></div>
+      <div class="field"><label>Tempo Resposta (μs)</label><input type="text" id="reg-tempo-${n}" placeholder="" inputmode="decimal"></div>
+    </div>
+    <div class="row">
       <div class="field">
         <label>Resultado</label>
         <select id="reg-res-${n}">
@@ -1578,11 +1602,15 @@ function limparRegulagem() {
   document.getElementById('reg-ah').value = '';
   document.getElementById('reg-mola').value = '';
   document.getElementById('reg-agulha').value = '';
+  document.getElementById('reg-capacitancia').value = '';
+  document.getElementById('reg-resistencia').value = '';
+  document.getElementById('reg-amperagem').value = '';
   document.getElementById('reg-pc0').value = '';
   document.getElementById('reg-ret0').value = '';
   document.getElementById('reg-pre0').value = '';
   document.getElementById('reg-ml0').value = '';
   document.getElementById('reg-cp0').value = '';
+  document.getElementById('reg-tempo0').value = '';
   document.getElementById('reg-res0').value = '';
   document.getElementById('reg-rounds').innerHTML = '';
   document.getElementById('reg-obs').value = '';
@@ -1636,13 +1664,16 @@ function salvarRegulagem() {
     ah: getVal('reg-ah'),
     mola: getVal('reg-mola'),
     agulha: getVal('reg-agulha'),
+    capacitancia: getVal('reg-capacitancia'),
+    resistencia: getVal('reg-resistencia'),
+    amperagem: getVal('reg-amperagem'),
     obs: getVal('reg-obs'),
     trocouPonteira: document.getElementById('reg-troca-ponteira').checked,
     trocouValvula: document.getElementById('reg-troca-valvula').checked,
     inicial: {
       pc: getVal('reg-pc0'), ret: getVal('reg-ret0'),
       pre: getVal('reg-pre0'), ml: getVal('reg-ml0'),
-      cp: getVal('reg-cp0'), resultado: getVal('reg-res0')
+      cp: getVal('reg-cp0'), tempo: getVal('reg-tempo0'), resultado: getVal('reg-res0')
     },
     correcoes: [],
     hora: new Date().toLocaleString('pt-BR')
@@ -1661,7 +1692,7 @@ function salvarRegulagem() {
       agulha: getVal('reg-agulha-' + i),
       pc: getVal('reg-pc-' + i), ret: getVal('reg-ret-' + i),
       pre: getVal('reg-pre-' + i), ml: getVal('reg-ml-' + i),
-      cp: getVal('reg-cp-' + i), resultado: getVal('reg-res-' + i)
+      cp: getVal('reg-cp-' + i), tempo: getVal('reg-tempo-' + i), resultado: getVal('reg-res-' + i)
     });
   }
 
@@ -1676,13 +1707,16 @@ function salvarRegulagem() {
 
   // Enviar via sendPrompt para Google Sheets
   let msg = `REGULAGEM DE CALÇOS PIEZO:\nCódigo Bosch: ${cod}\n`;
+  if (reg.capacitancia || reg.resistencia || reg.amperagem) {
+    msg += `Dados Elétricos: Cap=${reg.capacitancia||'-'}μF | Res=${reg.resistencia||'-'}kΩ | Amp=${reg.amperagem||'-'}mA\n`;
+  }
   msg += `Calços Iniciais: ML=${reg.calcoML||'-'} | Tucho=${reg.calcoTucho||'-'} | AH=${reg.ah||'-'} | Mola=${reg.mola||'-'} | Agulha=${reg.agulha||'-'}\n`;
-  msg += `Resultado Inicial: PC=${reg.inicial.pc||'-'} | Ret=${reg.inicial.ret||'-'} | Pré=${reg.inicial.pre||'-'} | ML=${reg.inicial.ml||'-'} | CP=${reg.inicial.cp||'-'} → ${reg.inicial.resultado === 'ok' ? 'APROVADO' : reg.inicial.resultado === 'nok' ? 'REPROVADO' : '?'}\n`;
+  msg += `Resultado Inicial: PC=${reg.inicial.pc||'-'} | Ret=${reg.inicial.ret||'-'} | Pré=${reg.inicial.pre||'-'} | ML=${reg.inicial.ml||'-'} | CP=${reg.inicial.cp||'-'}${reg.inicial.tempo ? ' | Tempo='+reg.inicial.tempo+'μs' : ''} → ${reg.inicial.resultado === 'ok' ? 'APROVADO' : reg.inicial.resultado === 'nok' ? 'REPROVADO' : '?'}\n`;
   reg.correcoes.forEach((c, i) => {
     msg += `--- Correção #${i+1} ---\n`;
     msg += `  Ação: ${c.obs || '-'}\n`;
     msg += `  Novos Calços: ML=${c.calcoML||'-'} | Tucho=${c.calcoTucho||'-'} | AH=${c.ah||'-'} | Mola=${c.mola||'-'} | Agulha=${c.agulha||'-'}\n`;
-    msg += `  Resultado: PC=${c.pc||'-'} | Ret=${c.ret||'-'} | Pré=${c.pre||'-'} | ML=${c.ml||'-'} | CP=${c.cp||'-'} → ${c.resultado === 'ok' ? 'APROVADO' : c.resultado === 'nok' ? 'REPROVADO' : '?'}\n`;
+    msg += `  Resultado: PC=${c.pc||'-'} | Ret=${c.ret||'-'} | Pré=${c.pre||'-'} | ML=${c.ml||'-'} | CP=${c.cp||'-'}${c.tempo ? ' | Tempo='+c.tempo+'μs' : ''} → ${c.resultado === 'ok' ? 'APROVADO' : c.resultado === 'nok' ? 'REPROVADO' : '?'}\n`;
   });
   msg += `Resultado Final: ${reg.resultadoFinal === 'ok' ? 'APROVADO' : reg.resultadoFinal === 'nok' ? 'REPROVADO' : 'PENDENTE'}\n`;
   if (reg.obs) msg += `Observações: ${reg.obs}\n`;
@@ -1751,6 +1785,13 @@ function adicionarCardRegulagem(r, scroll = true) {
 
   let timeline = '<div class="reg-card-timeline">';
 
+  // Dados elétricos
+  let eletricos = '';
+  if (r.capacitancia) eletricos += `<span>Cap: <strong>${r.capacitancia}</strong> μF</span>`;
+  if (r.resistencia) eletricos += `<span>Res: <strong>${r.resistencia}</strong> kΩ</span>`;
+  if (r.amperagem) eletricos += `<span>Amp: <strong>${r.amperagem}</strong> mA</span>`;
+  if (eletricos) timeline += `<div class="reg-card-step"><div class="reg-card-step-label">⚡ Dados Elétricos</div><div class="reg-card-step-data">${eletricos}</div></div>`;
+
   // Passo inicial
   timeline += '<div class="reg-card-step">';
   timeline += '<div class="reg-card-step-label">Montagem Inicial</div>';
@@ -1769,6 +1810,7 @@ function adicionarCardRegulagem(r, scroll = true) {
   if (ini.pre) iniVals += `<span>Pré: <strong>${ini.pre}</strong></span>`;
   if (ini.ml) iniVals += `<span>ML: <strong>${ini.ml}</strong></span>`;
   if (ini.cp) iniVals += `<span>CP: <strong>${ini.cp}</strong></span>`;
+  if (ini.tempo) iniVals += `<span>⏱ <strong>${ini.tempo}</strong> μs</span>`;
   if (iniVals) timeline += `<div class="reg-card-step-data" style="margin-top:3px;color:${ini.resultado === 'ok' ? 'var(--success)' : 'var(--danger)'}">${iniVals}</div>`;
   if (ini.resultado) {
     const cls = ini.resultado === 'ok' ? 'ok' : 'nok';
@@ -1794,6 +1836,7 @@ function adicionarCardRegulagem(r, scroll = true) {
     if (c.pre) vals += `<span>Pré: <strong>${c.pre}</strong></span>`;
     if (c.ml) vals += `<span>ML: <strong>${c.ml}</strong></span>`;
     if (c.cp) vals += `<span>CP: <strong>${c.cp}</strong></span>`;
+    if (c.tempo) vals += `<span>⏱ <strong>${c.tempo}</strong> μs</span>`;
     if (vals) timeline += `<div class="reg-card-step-data" style="margin-top:3px;color:${c.resultado === 'ok' ? 'var(--success)' : 'var(--danger)'}">${vals}</div>`;
     if (c.resultado) {
       const cls = c.resultado === 'ok' ? 'ok' : 'nok';
@@ -1836,11 +1879,17 @@ function editarRegulagem(cardId) {
   document.getElementById('reg-calco-ml').value = r.calcoML || '';
   document.getElementById('reg-calco-tucho').value = r.calcoTucho || '';
   document.getElementById('reg-ah').value = r.ah || '';
+  document.getElementById('reg-mola').value = r.mola || '';
+  document.getElementById('reg-agulha').value = r.agulha || '';
+  document.getElementById('reg-capacitancia').value = r.capacitancia || '';
+  document.getElementById('reg-resistencia').value = r.resistencia || '';
+  document.getElementById('reg-amperagem').value = r.amperagem || '';
   document.getElementById('reg-pc0').value = r.inicial?.pc || '';
   document.getElementById('reg-ret0').value = r.inicial?.ret || '';
   document.getElementById('reg-pre0').value = r.inicial?.pre || '';
   document.getElementById('reg-ml0').value = r.inicial?.ml || '';
   document.getElementById('reg-cp0').value = r.inicial?.cp || '';
+  document.getElementById('reg-tempo0').value = r.inicial?.tempo || '';
   document.getElementById('reg-res0').value = r.inicial?.resultado || '';
 
   // Limpar correções existentes e recriar
@@ -1855,11 +1904,14 @@ function editarRegulagem(cardId) {
       document.getElementById('reg-calco-ml-' + n).value = c.calcoML || '';
       document.getElementById('reg-calco-tucho-' + n).value = c.calcoTucho || '';
       document.getElementById('reg-ah-' + n).value = c.ah || '';
+      document.getElementById('reg-mola-' + n).value = c.mola || '';
+      document.getElementById('reg-agulha-' + n).value = c.agulha || '';
       document.getElementById('reg-pc-' + n).value = c.pc || '';
       document.getElementById('reg-ret-' + n).value = c.ret || '';
       document.getElementById('reg-pre-' + n).value = c.pre || '';
       document.getElementById('reg-ml-' + n).value = c.ml || '';
       document.getElementById('reg-cp-' + n).value = c.cp || '';
+      document.getElementById('reg-tempo-' + n).value = c.tempo || '';
       document.getElementById('reg-res-' + n).value = c.resultado || '';
     }
   }
