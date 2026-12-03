@@ -512,6 +512,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
     <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer">
       <input type="checkbox" id="reg-troca-valvula" style="width:16px;height:16px;accent-color:#3b82f6;cursor:pointer"> Trocou Válvula
     </label>
+    <button type="button" onclick="repetirCalcos()" style="margin-left:auto;padding:4px 10px;font-size:11px;background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3);border-radius:6px;cursor:pointer;white-space:nowrap">🔁 Repetir calços</button>
   </div>
 
   <div class="section-title">Correções</div>
@@ -1578,6 +1579,28 @@ function limparRegulagem() {
   document.getElementById('reg-troca-valvula').checked = false;
   regRoundCount = 0;
   showStatus('status-regulagem', 'info', 'Formulário limpo');
+}
+
+function repetirCalcos() {
+  const regs = getRegulagens();
+  if (!regs.length) { showStatus('status-regulagem', 'error', 'Nenhuma regulagem anterior encontrada'); return; }
+  const ultima = regs[regs.length - 1];
+  // Pegar os calços finais: última correção ou iniciais
+  let calcos = { calcoML: ultima.calcoML, calcoTucho: ultima.calcoTucho, ah: ultima.ah, mola: ultima.mola, agulha: ultima.agulha };
+  if (ultima.correcoes && ultima.correcoes.length > 0) {
+    const uc = ultima.correcoes[ultima.correcoes.length - 1];
+    if (uc.calcoML) calcos.calcoML = uc.calcoML;
+    if (uc.calcoTucho) calcos.calcoTucho = uc.calcoTucho;
+    if (uc.ah) calcos.ah = uc.ah;
+    if (uc.mola) calcos.mola = uc.mola;
+    if (uc.agulha) calcos.agulha = uc.agulha;
+  }
+  document.getElementById('reg-calco-ml').value = calcos.calcoML || '';
+  document.getElementById('reg-calco-tucho').value = calcos.calcoTucho || '';
+  document.getElementById('reg-ah').value = calcos.ah || '';
+  document.getElementById('reg-mola').value = calcos.mola || '';
+  document.getElementById('reg-agulha').value = calcos.agulha || '';
+  showToast('Calços repetidos da última regulagem');
 }
 
 function salvarRegulagem() {
