@@ -2653,16 +2653,16 @@ function listarPlanos() {
 // Init planos on load
 document.addEventListener('DOMContentLoaded', () => { setTimeout(listarPlanos, 500); });
 
-// Enter → próximo campo em todos os inputs e textareas do app
+// Enter → próximo campo em todos os inputs do app (incluindo campos dinâmicos)
 document.addEventListener('keydown', function(e) {
   if (e.key !== 'Enter') return;
   const el = e.target;
-  if (el.tagName === 'TEXTAREA') return; // textarea usa Enter para nova linha
+  if (el.tagName === 'TEXTAREA') return;
   if (el.tagName !== 'INPUT' && el.tagName !== 'SELECT') return;
   e.preventDefault();
-  const form = el.closest('.tab-content');
-  if (!form) return;
-  const fields = Array.from(form.querySelectorAll('input, select, textarea'));
+  const panel = el.closest('.panel');
+  if (!panel) return;
+  const fields = Array.from(panel.querySelectorAll('input, select, textarea')).filter(f => f.offsetParent !== null);
   const idx = fields.indexOf(el);
   if (idx >= 0 && idx < fields.length - 1) {
     fields[idx + 1].focus();
