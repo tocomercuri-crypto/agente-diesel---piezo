@@ -499,6 +499,21 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
     </div>
   </div>
 
+  <div class="row" style="margin-top:12px">
+    <div class="field" style="flex:1">
+      <label>Observações</label>
+      <input type="text" id="reg-obs" placeholder="Observações da regulagem" style="font-size:13px">
+    </div>
+  </div>
+  <div style="display:flex;gap:16px;margin:10px 0 4px">
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer">
+      <input type="checkbox" id="reg-troca-ponteira" style="width:16px;height:16px;accent-color:#3b82f6;cursor:pointer"> Trocou Ponteira
+    </label>
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer">
+      <input type="checkbox" id="reg-troca-valvula" style="width:16px;height:16px;accent-color:#3b82f6;cursor:pointer"> Trocou Válvula
+    </label>
+  </div>
+
   <div class="section-title">Correções</div>
   <div id="reg-rounds"></div>
   <button class="btn btn-secondary" onclick="addRegRound()" style="margin-bottom:16px">
@@ -1558,6 +1573,9 @@ function limparRegulagem() {
   document.getElementById('reg-cp0').value = '';
   document.getElementById('reg-res0').value = '';
   document.getElementById('reg-rounds').innerHTML = '';
+  document.getElementById('reg-obs').value = '';
+  document.getElementById('reg-troca-ponteira').checked = false;
+  document.getElementById('reg-troca-valvula').checked = false;
   regRoundCount = 0;
   showStatus('status-regulagem', 'info', 'Formulário limpo');
 }
@@ -1573,6 +1591,9 @@ function salvarRegulagem() {
     ah: getVal('reg-ah'),
     mola: getVal('reg-mola'),
     agulha: getVal('reg-agulha'),
+    obs: getVal('reg-obs'),
+    trocouPonteira: document.getElementById('reg-troca-ponteira').checked,
+    trocouValvula: document.getElementById('reg-troca-valvula').checked,
     inicial: {
       pc: getVal('reg-pc0'), ret: getVal('reg-ret0'),
       pre: getVal('reg-pre0'), ml: getVal('reg-ml0'),
@@ -1619,6 +1640,11 @@ function salvarRegulagem() {
     msg += `  Resultado: PC=${c.pc||'-'} | Ret=${c.ret||'-'} | Pré=${c.pre||'-'} | ML=${c.ml||'-'} | CP=${c.cp||'-'} → ${c.resultado === 'ok' ? 'APROVADO' : c.resultado === 'nok' ? 'REPROVADO' : '?'}\n`;
   });
   msg += `Resultado Final: ${reg.resultadoFinal === 'ok' ? 'APROVADO' : reg.resultadoFinal === 'nok' ? 'REPROVADO' : 'PENDENTE'}\n`;
+  if (reg.obs) msg += `Observações: ${reg.obs}\n`;
+  const trocas = [];
+  if (reg.trocouPonteira) trocas.push('Ponteira');
+  if (reg.trocouValvula) trocas.push('Válvula');
+  if (trocas.length) msg += `Trocou: ${trocas.join(' + ')}\n`;
   msg += `Data: ${reg.hora}\n`;
 
   if (typeof sendPrompt === 'function') {
@@ -1741,8 +1767,11 @@ function adicionarCardRegulagem(r, scroll = true) {
     </div>
     <div style="display:flex;gap:12px;font-size:11px;color:var(--text2);margin-bottom:8px;flex-wrap:wrap">
       <span>📊 ${totalRodadas} rodada(s)</span>
+      ${r.trocouPonteira ? '<span style="background:rgba(59,130,246,0.15);color:#3b82f6;padding:1px 6px;border-radius:8px;font-size:10px">🔄 Ponteira</span>' : ''}
+      ${r.trocouValvula ? '<span style="background:rgba(168,85,247,0.15);color:#a855f7;padding:1px 6px;border-radius:8px;font-size:10px">🔄 Válvula</span>' : ''}
       <span style="margin-left:auto;color:var(--text3)">🕒 ${r.hora}</span>
     </div>
+    ${r.obs ? '<div style="font-size:12px;color:var(--text2);margin-bottom:8px;padding:4px 8px;background:var(--bg2);border-radius:6px;border-left:3px solid var(--accent)">📝 ' + r.obs + '</div>' : ''}
     ${timeline}
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
       <button class="btn-card btn-card-edit" onclick="editarRegulagem('${cardId}')">✏️ Editar</button>
