@@ -2478,11 +2478,48 @@ function carregarMelhoresCasos(cod, plano) {
     if (verdes.length > 0) {
       html += `<div class="section-title" style="color:#22c55e;margin-top:24px">✅ Casos Aprovados — Linha Verde (${verdes.length} de ${unicos.length} testes)</div>`;
 
+      // Pré-calcular zona com mais testes para marcar ⭐ nos cards verdes
+      let verdeZonaBestMin = null, verdeZonaBestMax = null;
+      if (verdes.length >= 2) {
+        const todasSomasV = [];
+        verdes.forEach(item => {
+          const sv = [item.t.calcoML, item.t.calcoTucho, item.t.mola, item.t.profBico].map(v => v ? parseFloat(String(v).replace(',','.')) : NaN);
+          if (sv.every(v => !isNaN(v))) todasSomasV.push(sv.reduce((a,b) => a+b, 0));
+        });
+        if (todasSomasV.length >= 2) {
+          const sMin = Math.min(...todasSomasV);
+          const sMax = Math.max(...todasSomasV);
+          const range = sMax - sMin;
+          const t1 = sMin + range / 3;
+          const t2 = sMin + (range * 2) / 3;
+          const zonesV = [
+            { min: sMin, max: t1, items: [] },
+            { min: t1, max: t2, items: [] },
+            { min: t2, max: sMax + 0.001, items: [] }
+          ];
+          todasSomasV.forEach(v => {
+            if (v < t1) zonesV[0].items.push(v);
+            else if (v < t2) zonesV[1].items.push(v);
+            else zonesV[2].items.push(v);
+          });
+          let bestZ = zonesV[0];
+          zonesV.forEach(z => { if (z.items.length > bestZ.items.length) bestZ = z; });
+          if (bestZ.items.length > 0) {
+            verdeZonaBestMin = bestZ.min;
+            verdeZonaBestMax = bestZ.max;
+          }
+        }
+      }
+
       verdes.forEach((item) => {
         const t = item.t;
-        html += `<div style="background:var(--surface);border:1px solid rgba(34,197,94,0.3);border-radius:var(--radius);padding:14px;margin-bottom:10px">
+        // Verificar se este card está na zona com mais testes
+        const svCardV = [t.calcoML, t.calcoTucho, t.mola, t.profBico].map(v => v ? parseFloat(String(v).replace(',','.')) : NaN);
+        const cardSomaV = svCardV.every(v => !isNaN(v)) ? svCardV.reduce((a,b) => a+b, 0) : null;
+        const isZonaBest = cardSomaV !== null && verdeZonaBestMin !== null && cardSomaV >= verdeZonaBestMin && cardSomaV < verdeZonaBestMax;
+        html += `<div style="background:var(--surface);border:1px solid ${isZonaBest ? 'rgba(34,197,94,0.6)' : 'rgba(34,197,94,0.3)'};border-radius:var(--radius);padding:14px;margin-bottom:10px${isZonaBest ? ';box-shadow:0 0 8px rgba(34,197,94,0.15)' : ''}">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <span style="font-size:14px;font-weight:700;color:var(--text)">${t.codificacao || '—'}</span>
+            <span style="font-size:14px;font-weight:700;color:var(--text)">${isZonaBest ? '⭐ ' : ''}${t.codificacao || '—'}</span>
             <span style="font-size:11px;background:rgba(34,197,94,0.15);color:#22c55e;padding:3px 10px;border-radius:20px;font-weight:600">VERDE</span>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:12px;margin-bottom:6px">
