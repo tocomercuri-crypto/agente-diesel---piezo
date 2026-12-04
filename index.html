@@ -2320,11 +2320,32 @@ function carregarMelhoresCasos(cod, plano) {
 
     html += `<div class="section-title" style="color:#3b82f6">🏆 Melhores Casos — Linha Azul (${azuis.length} de ${unicos.length} testes)</div>`;
 
+    // Pré-calcular somas e zona Alta para marcar ⭐ nos cards individuais
+    let zonaAltaMin = null, zonaAltaMax = null;
+    if (azuis.length >= 2) {
+      const todasSomas = [];
+      azuis.forEach(item => {
+        const sv = [item.t.calcoML, item.t.calcoTucho, item.t.mola, item.t.profBico].map(v => v ? parseFloat(String(v).replace(',','.')) : NaN);
+        if (sv.every(v => !isNaN(v))) todasSomas.push(sv.reduce((a,b) => a+b, 0));
+      });
+      if (todasSomas.length >= 2) {
+        const sMin = Math.min(...todasSomas);
+        const sMax = Math.max(...todasSomas);
+        const range = sMax - sMin;
+        zonaAltaMin = sMin + (range * 2) / 3;
+        zonaAltaMax = sMax + 0.001;
+      }
+    }
+
     azuis.forEach((item, idx) => {
       const t = item.t;
-      html += `<div style="background:var(--surface);border:1px solid rgba(59,130,246,0.3);border-radius:var(--radius);padding:14px;margin-bottom:10px">
+      // Verificar se este card está na zona Alta
+      const svCard = [t.calcoML, t.calcoTucho, t.mola, t.profBico].map(v => v ? parseFloat(String(v).replace(',','.')) : NaN);
+      const cardSoma = svCard.every(v => !isNaN(v)) ? svCard.reduce((a,b) => a+b, 0) : null;
+      const isZonaAlta = cardSoma !== null && zonaAltaMin !== null && cardSoma >= zonaAltaMin;
+      html += `<div style="background:var(--surface);border:1px solid ${isZonaAlta ? 'rgba(59,130,246,0.6)' : 'rgba(59,130,246,0.3)'};border-radius:var(--radius);padding:14px;margin-bottom:10px${isZonaAlta ? ';box-shadow:0 0 8px rgba(59,130,246,0.15)' : ''}">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <span style="font-size:14px;font-weight:700;color:var(--text)">${t.codificacao || '—'}</span>
+          <span style="font-size:14px;font-weight:700;color:var(--text)">${isZonaAlta ? '⭐ ' : ''}${t.codificacao || '—'}</span>
           <span style="font-size:11px;background:rgba(59,130,246,0.15);color:#3b82f6;padding:3px 10px;border-radius:20px;font-weight:600">100% AZUL</span>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:12px;margin-bottom:6px">
