@@ -868,12 +868,19 @@ async function sincronizarCompleto(tipo) {
       for (const t of locais) {
         if (!dbHoras.has(t.hora)) await artDB.collection("testes").add(t);
       }
-      // db → localStorage
-      let novos = false;
+      // db → localStorage (adicionar faltantes + atualizar existentes)
+      let changed = false;
       for (const t of dbTestes) {
-        if (!localHoras.has(t.hora)) { locais.push(t); novos = true; }
+        if (!localHoras.has(t.hora)) { locais.push(t); changed = true; }
+        else {
+          const idx = locais.findIndex(l => l.hora === t.hora);
+          if (idx !== -1) {
+            const campos = ['calcoML','calcoTucho','mola','profBico','ahGap','capacitancia','resistencia','amperagem','codificacao','fluxoPonteira'];
+            campos.forEach(c => { if (t[c] && t[c] !== locais[idx][c]) { locais[idx][c] = t[c]; changed = true; } });
+          }
+        }
       }
-      if (novos) {
+      if (changed) {
         salvarTestesStorage(locais);
         document.getElementById('lista-testes').innerHTML = '';
         locais.reverse().forEach(t => adicionarCardTeste(t, false));
