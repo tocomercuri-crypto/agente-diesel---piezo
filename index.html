@@ -1585,6 +1585,18 @@ function addRegRound() {
         </select>
       </div>
     </div>
+    <div style="display:flex;gap:20px;margin:10px 0">
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);cursor:pointer">
+        <input type="checkbox" id="reg-trocou-ponteira-${n}" style="width:16px;height:16px;accent-color:var(--accent)"> Trocou Ponteira
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);cursor:pointer">
+        <input type="checkbox" id="reg-trocou-valvula-${n}" style="width:16px;height:16px;accent-color:var(--accent)"> Trocou Válvula
+      </label>
+    </div>
+    <div class="field">
+      <label>Observações da Correção</label>
+      <textarea id="reg-obs-correcao-${n}" placeholder="Observações desta correção" rows="2"></textarea>
+    </div>
   `;
   container.appendChild(div);
   div.scrollIntoView({behavior:'smooth', block:'center'});
@@ -1692,7 +1704,10 @@ function salvarRegulagem() {
       agulha: getVal('reg-agulha-' + i),
       pc: getVal('reg-pc-' + i), ret: getVal('reg-ret-' + i),
       pre: getVal('reg-pre-' + i), ml: getVal('reg-ml-' + i),
-      cp: getVal('reg-cp-' + i), tempo: getVal('reg-tempo-' + i), resultado: getVal('reg-res-' + i)
+      cp: getVal('reg-cp-' + i), tempo: getVal('reg-tempo-' + i), resultado: getVal('reg-res-' + i),
+      trocouPonteira: document.getElementById('reg-trocou-ponteira-' + i)?.checked || false,
+      trocouValvula: document.getElementById('reg-trocou-valvula-' + i)?.checked || false,
+      obsCorrecao: getVal('reg-obs-correcao-' + i)
     });
   }
 
@@ -1717,6 +1732,11 @@ function salvarRegulagem() {
     msg += `  Ação: ${c.obs || '-'}\n`;
     msg += `  Novos Calços: ML=${c.calcoML||'-'} | Tucho=${c.calcoTucho||'-'} | AH=${c.ah||'-'} | Mola=${c.mola||'-'} | Agulha=${c.agulha||'-'}\n`;
     msg += `  Resultado: PC=${c.pc||'-'} | Ret=${c.ret||'-'} | Pré=${c.pre||'-'} | ML=${c.ml||'-'} | CP=${c.cp||'-'}${c.tempo ? ' | Tempo='+c.tempo+'μs' : ''} → ${c.resultado === 'ok' ? 'APROVADO' : c.resultado === 'nok' ? 'REPROVADO' : '?'}\n`;
+    const trocasC = [];
+    if (c.trocouPonteira) trocasC.push('Ponteira');
+    if (c.trocouValvula) trocasC.push('Válvula');
+    if (trocasC.length) msg += `  Trocou: ${trocasC.join(', ')}\n`;
+    if (c.obsCorrecao) msg += `  Obs: ${c.obsCorrecao}\n`;
   });
   msg += `Resultado Final: ${reg.resultadoFinal === 'ok' ? 'APROVADO' : reg.resultadoFinal === 'nok' ? 'REPROVADO' : 'PENDENTE'}\n`;
   if (reg.obs) msg += `Observações: ${reg.obs}\n`;
@@ -1842,6 +1862,11 @@ function adicionarCardRegulagem(r, scroll = true) {
       const cls = c.resultado === 'ok' ? 'ok' : 'nok';
       timeline += `<div class="reg-card-resultado ${cls}">${c.resultado === 'ok' ? '✅ Aprovado' : '❌ Reprovado'}</div>`;
     }
+    let trocasHtml = '';
+    if (c.trocouPonteira) trocasHtml += '<span style="background:rgba(59,130,246,0.15);color:#3b82f6;padding:1px 6px;border-radius:8px;font-size:10px">🔄 Ponteira</span>';
+    if (c.trocouValvula) trocasHtml += '<span style="background:rgba(168,85,247,0.15);color:#a855f7;padding:1px 6px;border-radius:8px;font-size:10px">🔄 Válvula</span>';
+    if (trocasHtml) timeline += `<div style="display:flex;gap:6px;margin-top:4px">${trocasHtml}</div>`;
+    if (c.obsCorrecao) timeline += `<div style="font-size:11px;color:var(--text3);margin-top:4px;font-style:italic">💬 ${c.obsCorrecao}</div>`;
     timeline += '</div>';
   });
 
@@ -1913,6 +1938,12 @@ function editarRegulagem(cardId) {
       document.getElementById('reg-cp-' + n).value = c.cp || '';
       document.getElementById('reg-tempo-' + n).value = c.tempo || '';
       document.getElementById('reg-res-' + n).value = c.resultado || '';
+      const tpEl = document.getElementById('reg-trocou-ponteira-' + n);
+      if (tpEl) tpEl.checked = c.trocouPonteira || false;
+      const tvEl = document.getElementById('reg-trocou-valvula-' + n);
+      if (tvEl) tvEl.checked = c.trocouValvula || false;
+      const ocEl = document.getElementById('reg-obs-correcao-' + n);
+      if (ocEl) ocEl.value = c.obsCorrecao || '';
     }
   }
 
