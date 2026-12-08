@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agente Diesel — Injetores Piezo Bosch CRI3</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2285,6 +2286,233 @@ function renderPlano(cod, plano) {
 
 function pNum(v) { return parseFloat(String(v).replace(',', '.')); }
 
+function gerarPdfAzuis() {
+  if (typeof window.jspdf === 'undefined') { alert('Biblioteca jsPDF não carregou. Recarregue a página.'); return; }
+  const { jsPDF } = window.jspdf;
+
+  // Recuperar dados azuis atuais
+  const codSel = document.getElementById('plano-cod');
+  const planoSel = document.getElementById('plano-sel');
+  if (!codSel || !planoSel) { alert('Selecione um injetor e plano primeiro.'); return; }
+  const cod = codSel.value;
+  const planoIdx = parseInt(planoSel.value);
+  const planosStorage = JSON.parse(localStorage.getItem('planosTeste_' + cod) || '[]');
+  const plano = planosStorage[planoIdx];
+  if (!plano) { alert('Plano não encontrado.'); return; }
+
+  const campoMap = [
+    { passo: 'Plena Carga (PC)', campo: 'pcVazao', unid: plano.passos[0]?.unidade || 'mm³/inj' },
+    { passo: 'Retorno (Ret)', campo: 'retVazao', unid: plano.passos[1]?.unidade || 'mm³/inj' },
+    { passo: 'Pré-injeção (Pré)', campo: 'preVazao', unid: plano.passos[2]?.unidade || 'mm³/inj' },
+    { passo: 'Marcha Lenta (ML)', campo: 'mlVazao', unid: plano.passos[3]?.unidade || 'mm³/inj' },
+    { passo: 'Carga Parcial (CP)', campo: 'cpVazao', unid: plano.passos[4]?.unidade || 'mm³/inj' }
+  ];
+
+  const testes = getTestesStorage().filter(t => t.cod === cod || t.codigoBosch === cod);
+  const vistos = new Set();
+  const unicos = [];
+  testes.forEach(t => {
+    const key = t.hora || JSON.stringify(t);
+    if (!vistos.has(key)) { vistos.add(key); unicos.push(t); }
+  });
+
+  const azuis = [];
+  unicos.forEach(t => {
+    let todosAzul = true;
+    const resultados = [];
+    campoMap.forEach((cm, i) => {
+      const val = pNum(t[cm.campo]);
+      const p = plano.passos[i];
+      if (!p || isNaN(val)) { todosAzul = false; return; }
+      let classe = 'reprovado';
+      if (val >= p.azulMin && val <= p.azulMax) classe = 'azul';
+      else { todosAzul = false; classe = (val >= p.verdMin && val <= p.verdMax) ? 'verde' : 'reprovado'; }
+      resultados.push({ nome: cm.passo, val, classe, unid: cm.unid });
+    });
+    if (todosAzul) azuis.push({ t, resultados });
+  });
+
+  if (azuis.length === 0) { alert('Nenhum teste Linha Azul encontrado.'); return; }
+
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pw = 210, ph = 297, ml = 15, mr = 15, cw = pw - ml - mr;
+  let y = 15;
+
+  function checkPage(need) { if (y + need > ph - 15) { doc.addPage(); y = 15; } }
+
+  // Header
+  doc.setFillColor(37, 99, 235);
+  doc.rect(0, 0, pw, 32, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(16);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Agente Diesel — Testes Linha Azul', pw / 2, 13, { align: 'center' });
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Injetor: ' + cod + '  |  Plano: ' + (plano.nome || 'Padrão'), pw / 2, 21, { align: 'center' });
+  doc.setFontSize(9);
+  doc.text('Gerado em: ' + new Date().toLocaleString('pt-BR'), pw / 2, 28, { align: 'center' });
+  y = 38;
+
+  // Resumo
+  doc.setTextColor(37, 99, 235);
+  doc.setFontSize(12);
+  doc.setFont('helvetica', 'bold');
+  doc.text(azuis.length + ' teste' + (azuis.length > 1 ? 's' : '') + ' aprovados com 100% Linha Azul', ml, y);
+  y += 8;
+
+  // Faixas do plano
+  doc.setTextColor(100, 100, 100);
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'normal');
+  let faixaTxt = 'Faixas Azul: ';
+  plano.passos.forEach((p, i) => {
+    if (i > 0) faixaTxt += '  |  ';
+    const nomes = ['PC', 'Ret', 'Pre', 'ML', 'CP'];
+    faixaTxt += nomes[i] + ': ' + p.azulMin + '-' + p.azulMax;
+  });
+  doc.text(faixaTxt, ml, y);
+  y += 8;
+
+  doc.setDrawColor(200, 200, 200);
+  doc.line(ml, y, pw - mr, y);
+  y += 6;
+
+  // Cards
+  azuis.forEach((item, idx) => {
+    const t = item.t;
+    checkPage(52);
+
+    // Card header
+    doc.setFillColor(239, 246, 255);
+    doc.roundedRect(ml, y, cw, 46, 2, 2, 'F');
+    doc.setDrawColor(147, 197, 253);
+    doc.roundedRect(ml, y, cw, 46, 2, 2, 'S');
+
+    doc.setTextColor(30, 64, 175);
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.text((idx + 1) + '. ' + (t.codificacao || 'Sem codificação'), ml + 4, y + 6);
+
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(59, 130, 246);
+    doc.text('100% AZUL', pw - mr - 4, y + 6, { align: 'right' });
+
+    // Dados do calço
+    doc.setTextColor(80, 80, 80);
+    doc.setFontSize(8);
+    const row1 = [
+      'Calco ML: ' + (t.calcoML || '-'),
+      'Calco Tucho: ' + (t.calcoTucho || '-'),
+      'AH/Gap: ' + (t.ahGap || '-')
+    ];
+    const row2 = [
+      'Mola: ' + (t.mola ? t.mola + ' mm' : '-'),
+      'Prof. Bico: ' + (t.profBico ? t.profBico + ' mm' : '-'),
+      'Tempo: ' + (t.pcTempo ? t.pcTempo + ' us' : '-')
+    ];
+    const colW = cw / 3;
+    row1.forEach((txt, ci) => doc.text(txt, ml + 4 + ci * colW, y + 13));
+    row2.forEach((txt, ci) => doc.text(txt, ml + 4 + ci * colW, y + 19));
+
+    // Soma dos calços
+    const sVals = [t.calcoML, t.calcoTucho, t.mola, t.profBico].map(v => v ? pNum(v) : NaN);
+    const allValid = sVals.every(v => !isNaN(v));
+    if (allValid) {
+      const soma = sVals.reduce((a, b) => a + b, 0).toFixed(3);
+      doc.setTextColor(37, 99, 235);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Soma dos Calcos: ' + soma + ' mm', ml + 4, y + 26);
+      doc.setFont('helvetica', 'normal');
+    }
+
+    // Vazões
+    doc.setTextColor(60, 60, 60);
+    doc.setFontSize(8);
+    let vx = ml + 4;
+    item.resultados.forEach((r, ri) => {
+      const lbl = r.nome.split('(')[1]?.replace(')', '') || r.nome;
+      const txt = lbl + ': ' + r.val;
+      doc.text(txt, vx, y + 33);
+      vx += doc.getTextWidth(txt) + 8;
+      if (vx > pw - mr - 20 && ri < item.resultados.length - 1) { vx = ml + 4; }
+    });
+
+    // Dados elétricos
+    const eletricos = [];
+    if (t.capacitancia) eletricos.push('Cap: ' + t.capacitancia + ' uF');
+    if (t.resistencia) eletricos.push('Res: ' + t.resistencia + ' kOhm');
+    if (t.amperagem) eletricos.push('Amp: ' + t.amperagem + ' mA');
+    if (t.fluxoPonteira) eletricos.push('Fluxo: ' + t.fluxoPonteira + ' ml/min');
+    if (eletricos.length > 0) {
+      doc.setTextColor(100, 100, 100);
+      doc.setFontSize(7);
+      doc.text(eletricos.join('  |  '), ml + 4, y + 40);
+    }
+
+    y += 52;
+  });
+
+  // Faixas Ideais
+  if (azuis.length >= 2) {
+    checkPage(40);
+    y += 4;
+    doc.setDrawColor(200, 200, 200);
+    doc.line(ml, y, pw - mr, y);
+    y += 6;
+
+    doc.setTextColor(37, 99, 235);
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Faixas Ideais (baseado nos testes Azul)', ml, y);
+    y += 7;
+
+    const vals = { calcoML: [], calcoTucho: [], ahGap: [], mola: [], profBico: [], soma: [] };
+    azuis.forEach(item => {
+      const t = item.t;
+      if (t.calcoML) vals.calcoML.push(pNum(t.calcoML));
+      if (t.calcoTucho) vals.calcoTucho.push(pNum(t.calcoTucho));
+      if (t.ahGap) vals.ahGap.push(pNum(t.ahGap));
+      if (t.mola) vals.mola.push(pNum(t.mola));
+      if (t.profBico) vals.profBico.push(pNum(t.profBico));
+      const sv = [t.calcoML, t.calcoTucho, t.mola, t.profBico].map(v => v ? pNum(v) : NaN);
+      if (sv.every(v => !isNaN(v))) vals.soma.push(sv.reduce((a,b) => a+b, 0));
+    });
+
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(60, 60, 60);
+    const campos = [
+      { label: 'Calco ML', arr: vals.calcoML, unid: 'mm' },
+      { label: 'Calco Tucho', arr: vals.calcoTucho, unid: 'mm' },
+      { label: 'AH/Gap', arr: vals.ahGap, unid: '' },
+      { label: 'Mola', arr: vals.mola, unid: 'mm' },
+      { label: 'Prof. Bico', arr: vals.profBico, unid: 'mm' },
+      { label: 'Soma Calcos', arr: vals.soma, unid: 'mm' }
+    ];
+    campos.forEach(c => {
+      if (c.arr.length >= 2) {
+        const mn = Math.min(...c.arr).toFixed(3);
+        const mx = Math.max(...c.arr).toFixed(3);
+        doc.text(c.label + ': ' + mn + ' - ' + mx + (c.unid ? ' ' + c.unid : ''), ml + 4, y);
+        y += 5;
+      }
+    });
+  }
+
+  // Footer
+  y += 6;
+  doc.setDrawColor(200, 200, 200);
+  doc.line(ml, y, pw - mr, y);
+  y += 5;
+  doc.setTextColor(150, 150, 150);
+  doc.setFontSize(7);
+  doc.text('Agente Diesel — Bicos Injetores Piezo Bosch CRI3 | Bancada Tecnomotor TM514', pw / 2, y, { align: 'center' });
+
+  doc.save('Linha_Azul_' + cod + '_' + new Date().toISOString().slice(0,10) + '.pdf');
+}
+
 function carregarMelhoresCasos(cod, plano) {
   const div = document.getElementById('plano-melhores');
   div.innerHTML = '<p style="color:var(--text3);font-size:13px;margin-top:8px">Carregando testes...</p>';
@@ -2509,6 +2737,11 @@ function carregarMelhoresCasos(cod, plano) {
         </div>
       </div>`;
     }
+
+    // Botão Gerar PDF
+    html += `<div style="text-align:center;margin-top:16px;margin-bottom:8px">
+      <button onclick="gerarPdfAzuis()" style="background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none;padding:12px 28px;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 2px 8px rgba(59,130,246,0.3)">📄 Gerar PDF — Testes Linha Azul</button>
+    </div>`;
 
     } // fim else azuis
 
