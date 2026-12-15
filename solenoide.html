@@ -310,7 +310,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
       <input type="text" id="ponteira" placeholder="ex: DLLA150P2439">
     </div>
     <div class="field">
-      <label>Disco da Ponteira (nº)</label>
+      <label>Arruela de Assento (nº)</label>
       <input type="text" id="disco-ponteira" placeholder="ex: 4">
     </div>
   </div>
@@ -702,7 +702,7 @@ function cadastrar() {
   const ponteira = getVal('ponteira');
   if (ponteira) msg += `Ponteira: ${ponteira}\n`;
   const discoPonteira = getVal('disco-ponteira');
-  if (discoPonteira) msg += `Disco da Ponteira: ${discoPonteira}\n`;
+  if (discoPonteira) msg += `Arruela de Assento: ${discoPonteira}\n`;
 
   if (typeof sendPrompt === 'function') {
     sendPrompt(msg);
@@ -1013,7 +1013,7 @@ async function carregarCadastros() {
   // 3. Fallback: pede ao Claude via Google Sheets
   if (typeof sendPrompt === 'function') {
     document.getElementById('lista-cadastrados').innerHTML = '<p style="color:var(--accent);text-align:center;padding:16px;font-size:13px">🔍 Buscando cadastros no banco de dados...</p>';
-    sendPrompt('CARREGAR CADASTROS SOLENOIDE — BUSCAR NO GOOGLE SHEETS\nBuscar todos os injetores cadastrados na aba "Cadastro Injetores" da planilha e listar: Código Bosch, Tipo CRI1/CRI2, Veículo, Motor, Código OEM, Ponteira, Disco da Ponteira, Data Cadastro.');
+    sendPrompt('CARREGAR CADASTROS SOLENOIDE — BUSCAR NO GOOGLE SHEETS\nBuscar todos os injetores cadastrados na aba "Cadastro Injetores" da planilha e listar: Código Bosch, Tipo CRI1/CRI2, Veículo, Motor, Código OEM, Ponteira, Arruela de Assento, Data Cadastro.');
   }
 }
 // carregarCadastros() é chamado por initDB() após inicializar o db
