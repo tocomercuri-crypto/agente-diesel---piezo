@@ -135,6 +135,19 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 .chat-photo-preview .photo-remove{position:absolute;top:4px;right:4px;width:24px;height:24px;background:rgba(0,0,0,0.7);border:none;border-radius:50%;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
 .chat-photo-preview .photo-remove:hover{background:var(--danger)}
 
+/* BANNER PREENCHER BANCADA (foto→dados) */
+.bancada-fill-banner{background:linear-gradient(135deg,#1a3a6e,#0c1220);border:1px solid var(--accent);border-radius:var(--radius);padding:14px;margin-top:10px;animation:fadeInBanner .3s ease}
+@keyframes fadeInBanner{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.bancada-fill-banner .bfb-title{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.bancada-fill-banner .bfb-fields{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12px;color:var(--text2);margin-bottom:10px}
+.bancada-fill-banner .bfb-fields .bfb-val{color:var(--text);font-weight:600}
+.bancada-fill-banner .bfb-actions{display:flex;gap:8px}
+.bancada-fill-banner .bfb-btn{flex:1;padding:10px;border-radius:var(--radius);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.bancada-fill-banner .bfb-btn-ok{background:var(--success);color:#000}
+.bancada-fill-banner .bfb-btn-ok:hover{filter:brightness(1.1)}
+.bancada-fill-banner .bfb-btn-cancel{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.bancada-fill-banner .bfb-btn-cancel:hover{border-color:var(--danger);color:var(--danger)}
+
 /* CONSULTA */
 .search-box{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .search-box input{flex:1;min-width:0;font-size:20px;padding:14px 16px;letter-spacing:1.5px;font-weight:600}
@@ -1950,6 +1963,26 @@ MEMÓRIA PERMANENTE:
 - Se o técnico disser que uma resposta sua estava certa ou errada, leve isso em conta. Ele pode salvar a correção com 💾.
 - Quando o técnico enviar uma foto de bancada, use os aprendizados salvos para interpretar melhor os valores.
 
+FOTO DE BANCADA — DOIS FLUXOS:
+Quando o técnico enviar uma foto, existem DOIS fluxos possíveis:
+
+1) GRAVAR/CADASTRAR — Se o técnico pedir para "gravar", "cadastrar", "registrar", "salvar no teste de bancada", "colocar nos testes", "preencher o teste" ou qualquer variação de pedido para salvar os dados da foto no sistema:
+   - Extraia TODOS os valores visíveis na foto da tela da bancada
+   - No FINAL da sua resposta, adicione um bloco JSON entre as tags <<<DADOS_BANCADA>>> e <<<FIM_DADOS_BANCADA>>>
+   - O JSON deve ter EXATAMENTE estes campos (use string vazia "" se não conseguir ler o valor):
+   {"cod":"","bancada":"","capacitancia":"","resistencia":"","amperagem":"","capDesmontado":"","ahGap":"","mola":"","profBico":"","calcoML":"","fluxoPonteira":"","calcoTucho":"","pcVazao":"","pcTempo":"","retVazao":"","preVazao":"","preTempo":"","mlVazao":"","mlTempo":"","cpVazao":"","cpTempo":"","codificacao":""}
+   - Use vírgula como separador decimal (ex: "23,5" não "23.5")
+   - Antes do JSON, descreva brevemente os valores que conseguiu ler da foto
+   - Se não conseguir ler algum valor, diga qual e deixe o campo vazio
+
+2) AVALIAR/ANALISAR — Se o técnico pedir para "avaliar", "analisar", "verificar", "comparar", "dar uma posição", "o que você acha" ou simplesmente enviar a foto sem pedir para gravar:
+   - Analise a foto normalmente
+   - Compare com os testes já cadastrados no sistema
+   - Dê sua posição técnica sobre os valores
+   - NÃO inclua o bloco <<<DADOS_BANCADA>>>
+
+Se a mensagem não for clara sobre qual fluxo, pergunte: "Quer que eu grave esses dados no teste de bancada ou só analise?"
+
 Responda em português do Brasil. Seja prático e útil como um colega de bancada experiente.`;
 
 let chatHistory = [];
@@ -2063,6 +2096,118 @@ function compartilharResposta(btn) {
     // Último fallback — mostrar texto para copiar manualmente
     prompt('Copie o texto abaixo:', textoCompartilhar);
   }
+}
+
+// === FOTO → TESTE DE BANCADA (Preenchimento automático) ===
+function detectarDadosBancada(resposta) {
+  const inicio = resposta.indexOf('<<<DADOS_BANCADA>>>');
+  const fim = resposta.indexOf('<<<FIM_DADOS_BANCADA>>>');
+  if (inicio === -1 || fim === -1 || fim <= inicio) return null;
+  const jsonStr = resposta.substring(inicio + '<<<DADOS_BANCADA>>>'.length, fim).trim();
+  try { return JSON.parse(jsonStr); } catch(e) { return null; }
+}
+
+function limparTagsDaBubble(bubble) {
+  const content = bubble.querySelector('.chat-bubble-content');
+  if (!content) return;
+  let html = content.innerHTML;
+  // Remover bloco <<<DADOS_BANCADA>>>...<<<FIM_DADOS_BANCADA>>> do texto visível
+  html = html.replace(/&lt;&lt;&lt;DADOS_BANCADA&gt;&gt;&gt;[\s\S]*?&lt;&lt;&lt;FIM_DADOS_BANCADA&gt;&gt;&gt;/g, '');
+  html = html.replace(/<<<DADOS_BANCADA>>>[\s\S]*?<<<FIM_DADOS_BANCADA>>>/g, '');
+  content.innerHTML = html.trim();
+}
+
+function mostrarBannerPreenchimento(dados, bubble) {
+  limparTagsDaBubble(bubble);
+  const campos = [
+    ['cod','Código Bosch'],['bancada','Bancada'],
+    ['capacitancia','Capacitância (μF)'],['resistencia','Resistência (kΩ)'],
+    ['amperagem','Amperagem (mA)'],['capDesmontado','Cap. Desmontado (μF)'],
+    ['ahGap','AH/Gap'],['mola','Mola (mm)'],['profBico','Prof. Bico (mm)'],
+    ['calcoML','Calço ML (mm)'],['fluxoPonteira','Fluxo Pont. (ml/min)'],['calcoTucho','Calço Tucho (mm)'],
+    ['pcVazao','PC Vazão (mm³)'],['pcTempo','PC Tempo (μs)'],
+    ['retVazao','Retorno (ml/min)'],
+    ['preVazao','Pré Vazão (mm³)'],['preTempo','Pré Tempo (μs)'],
+    ['mlVazao','ML Vazão (mm³)'],['mlTempo','ML Tempo (μs)'],
+    ['cpVazao','CP Vazão (mm³)'],['cpTempo','CP Tempo (μs)'],
+    ['codificacao','Codificação']
+  ];
+
+  let fieldsHtml = '';
+  for (const [key, label] of campos) {
+    const val = dados[key];
+    if (val) fieldsHtml += `<div>${label}: <span class="bfb-val">${val}</span></div>`;
+  }
+
+  const banner = document.createElement('div');
+  banner.className = 'bancada-fill-banner';
+  banner.innerHTML = `
+    <div class="bfb-title">📋 Dados extraídos da foto</div>
+    <div class="bfb-fields">${fieldsHtml}</div>
+    <div class="bfb-actions">
+      <button class="bfb-btn bfb-btn-ok" onclick="confirmarPreenchimentoBancada(this)">✓ Preencher e Revisar</button>
+      <button class="bfb-btn bfb-btn-cancel" onclick="this.closest('.bancada-fill-banner').remove()">✕ Cancelar</button>
+    </div>`;
+  banner._dadosBancada = dados;
+  bubble.appendChild(banner);
+  document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
+}
+
+function confirmarPreenchimentoBancada(btn) {
+  const banner = btn.closest('.bancada-fill-banner');
+  const dados = banner._dadosBancada;
+  if (!dados) return;
+
+  // Mapear campos JSON → IDs do formulário
+  const mapa = {
+    'cod': 'bancada-cod',
+    'bancada': 'bancada-nome',
+    'capacitancia': 'capacitancia',
+    'resistencia': 'resistencia',
+    'amperagem': 'amperagem-carga',
+    'capDesmontado': 'cap-desmontado',
+    'ahGap': 'ah-gap',
+    'mola': 'mola',
+    'profBico': 'prof-bico',
+    'calcoML': 'arruela',
+    'fluxoPonteira': 'fluxo-ponteira',
+    'calcoTucho': 'calco-tucho',
+    'pcVazao': 'pc-vazao',
+    'pcTempo': 'pc-tempo',
+    'retVazao': 'ret-vazao',
+    'preVazao': 'pre-vazao',
+    'preTempo': 'pre-tempo',
+    'mlVazao': 'ml-vazao',
+    'mlTempo': 'ml-tempo',
+    'cpVazao': 'cp-vazao',
+    'cpTempo': 'cp-tempo',
+    'codificacao': 'codificacao'
+  };
+
+  // Preencher cada campo
+  let preenchidos = 0;
+  for (const [jsonKey, formId] of Object.entries(mapa)) {
+    const val = dados[jsonKey];
+    if (val) {
+      const el = document.getElementById(formId);
+      if (el) { el.value = val; preenchidos++; }
+    }
+  }
+
+  // Mudar para aba Teste de Bancada
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const tabBancada = document.querySelector('.tab[onclick*="bancada"]');
+  if (tabBancada) tabBancada.classList.add('active');
+  const secBancada = document.getElementById('bancada');
+  if (secBancada) secBancada.classList.add('active');
+
+  // Scroll pro topo do formulário
+  if (secBancada) secBancada.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  banner.innerHTML = '<div class="bfb-title" style="color:var(--success)">✓ ' + preenchidos + ' campos preenchidos — revise e clique Salvar Teste</div>';
+  setTimeout(() => banner.remove(), 4000);
+  showToast(preenchidos + ' campos preenchidos no formulário!');
 }
 
 // === VOZ (Dictation Capability) ===
@@ -2413,6 +2558,12 @@ async function enviarChat() {
     }
 
     chatHistory.push({ role: 'assistant', text: resposta });
+
+    // Detectar dados de bancada extraídos da foto (fluxo GRAVAR)
+    const dadosBancada = detectarDadosBancada(resposta);
+    if (dadosBancada) {
+      mostrarBannerPreenchimento(dadosBancada, typingBubble);
+    }
 
   } catch(e) {
     typingBubble.querySelector('.chat-bubble-content').innerHTML = '⚠️ Erro ao processar. Tente novamente.';
