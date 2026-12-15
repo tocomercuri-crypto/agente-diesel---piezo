@@ -2153,10 +2153,21 @@ function mostrarBannerPreenchimento(dados, bubble) {
   document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
 }
 
-function confirmarPreenchimentoBancada(btn) {
+async function confirmarPreenchimentoBancada(btn) {
   const banner = btn.closest('.bancada-fill-banner');
   const dados = banner._dadosBancada;
   if (!dados) return;
+
+  // Calcular próximo número de teste
+  let maxNum = 0;
+  try {
+    const arrLocal = getTestesStorage();
+    maxNum = arrLocal.reduce((mx, x) => Math.max(mx, parseInt(x.numTeste || '0') || 0), 0);
+    const dbAll = await dbLoadTestes();
+    const dbMax = dbAll.reduce((mx, x) => Math.max(mx, parseInt(x.numTeste || '0') || 0), 0);
+    if (dbMax > maxNum) maxNum = dbMax;
+  } catch(e) {}
+  const proximoNum = maxNum + 1;
 
   // Mapear campos JSON → IDs do formulário
   const mapa = {
@@ -2205,9 +2216,9 @@ function confirmarPreenchimentoBancada(btn) {
   // Scroll pro topo do formulário
   if (secBancada) secBancada.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  banner.innerHTML = '<div class="bfb-title" style="color:var(--success)">✓ ' + preenchidos + ' campos preenchidos — revise e clique Salvar Teste</div>';
-  setTimeout(() => banner.remove(), 4000);
-  showToast(preenchidos + ' campos preenchidos no formulário!');
+  banner.innerHTML = '<div class="bfb-title" style="color:var(--success)">✓ Teste #' + proximoNum + ' — ' + preenchidos + ' campos preenchidos<br><span style="font-size:12px;color:var(--text2);font-weight:400">Revise os dados no formulário e clique <strong>Salvar Teste</strong></span></div>';
+  setTimeout(() => banner.remove(), 6000);
+  showToast('Teste #' + proximoNum + ' — ' + preenchidos + ' campos preenchidos!');
 }
 
 // === VOZ (Dictation Capability) ===
