@@ -24,6 +24,14 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 .header-icon svg{width:24px;height:24px;fill:white}
 .header h1{font-size:16px;font-weight:700;letter-spacing:0.3px}
 .header p{font-size:11px;color:var(--text2);margin-top:2px;letter-spacing:0.5px;text-transform:uppercase}
+.switch-btn{margin-left:auto;display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1a3a6e,#263354);border:1px solid var(--border);color:var(--text);font-size:11px;font-weight:600;padding:6px 12px;border-radius:20px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:all .2s;letter-spacing:0.3px}
+.switch-btn:hover{background:linear-gradient(135deg,#2d7af6,#1a3a6e);border-color:var(--accent)}
+.switch-btn svg{width:14px;height:14px;fill:currentColor;flex-shrink:0}
+.viewer-badge{display:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:0.5px;text-transform:uppercase;margin-left:auto;white-space:nowrap;animation:pulse-badge 2s ease-in-out infinite}
+@keyframes pulse-badge{0%,100%{opacity:1}50%{opacity:.7}}
+.viewer-disabled input,.viewer-disabled select,.viewer-disabled textarea{opacity:.5;pointer-events:none!important}
+.viewer-disabled .btn-primary,.viewer-disabled .btn-secondary{opacity:.35;pointer-events:none!important}
+.viewer-hidden{display:none!important}
 
 /* TABS */
 .tabs{display:flex;gap:0;background:var(--surface);border-bottom:1px solid var(--border);padding:0 8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -100,10 +108,19 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 .chat-bubble-content strong{font-weight:700}
 .chat-bubble-content code{background:rgba(255,255,255,0.1);padding:1px 5px;border-radius:4px;font-size:13px;font-family:monospace}
 .chat-bubble.typing{color:var(--text2);font-style:italic}
+.chat-bubble.assistant{position:relative}
+.chat-share-btn{position:absolute;bottom:4px;right:4px;background:none;border:none;color:var(--text2);cursor:pointer;padding:4px 6px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .2s}
+.chat-bubble.assistant:hover .chat-share-btn,.chat-bubble.assistant:focus-within .chat-share-btn{opacity:1}
+@media(max-width:600px){.chat-share-btn{opacity:.6}}
+.chat-share-btn:hover{background:var(--accent-dim);color:var(--accent)}
 .chat-input-area{display:flex;gap:8px;align-items:flex-end;margin-top:8px;position:sticky;bottom:0;background:var(--bg);padding:8px 0}
 .chat-input-area textarea{flex:1;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;font-family:inherit;resize:none;outline:none;min-height:48px;max-height:120px;transition:border-color .2s}
 .chat-input-area textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
 .chat-send-btn{width:48px!important;height:48px;min-height:48px;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);flex-shrink:0}
+.chat-mic-btn{width:48px!important;height:48px;min-height:48px;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);flex-shrink:0;background:var(--surface2);border:1px solid var(--border);cursor:pointer;transition:all .2s}
+.chat-mic-btn:hover{border-color:var(--accent);background:var(--accent-dim)}
+.chat-mic-btn.recording{background:rgba(239,68,68,0.2);border-color:#ef4444;animation:mic-pulse 1s ease-in-out infinite}
+@keyframes mic-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.3)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
 .chat-photo-btn{width:48px!important;height:48px;min-height:48px;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);flex-shrink:0;background:var(--surface2);border:1px solid var(--border);cursor:pointer;transition:all .2s}
 .chat-photo-btn:hover{border-color:var(--accent);background:var(--accent-dim)}
 .chat-photo-preview{position:relative;margin-bottom:8px;display:none}
@@ -225,6 +242,11 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
     <h1>Agente Diesel — Piezo CRI3</h1>
     <p>Injetores Piezoelétricos Bosch Common Rail</p>
   </div>
+  <a class="switch-btn" href="https://claude.ai/artifact/S8CSP6jxbNwz4LQ6TekdN7" target="_blank">
+    <svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg>
+    Solenoide CRI1/CRI2
+  </a>
+  <span class="viewer-badge" id="viewer-badge">👁 Visualização</span>
 </div>
 
 <div class="tabs">
@@ -254,6 +276,9 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
       <svg viewBox="0 0 24 24" width="22" height="22" fill="var(--text2)"><path d="M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4z"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
     </button>
     <textarea id="chat-input" placeholder="Digite sua pergunta ou envie uma foto..." rows="2"></textarea>
+    <button class="chat-mic-btn" id="btn-chat-mic" onclick="toggleMic()" title="Falar">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="var(--text2)" id="mic-icon"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+    </button>
     <button class="btn btn-primary chat-send-btn" id="btn-chat-send" onclick="enviarChat()">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="white"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
     </button>
@@ -310,6 +335,10 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
     <label>Código Bosch</label>
     <input type="text" id="bancada-cod" placeholder="ex: 0445117084">
   </div>
+  <button class="btn btn-secondary" onclick="gerarRelatorioTecnomotor()" style="width:100%;margin-bottom:16px;background:rgba(45,122,246,0.1);border:1px solid rgba(45,122,246,0.3);color:var(--accent);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">
+    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zM9.5 3A1.5 1.5 0 0 1 11 4.5h2v.5H9.5V3zM4.5 12.5a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1h-7zm0-2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1h-7zm0-2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1h-7zm0-2a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1h-4z"/></svg>
+    Relatório Tecnomotor
+  </button>
 
   <div class="section-title">Valores Elétricos</div>
   <div class="row">
@@ -326,6 +355,10 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
     <div class="field">
       <label>Amperagem com Carga (mA)</label>
       <input type="text" id="amperagem-carga" placeholder="ex: 20.5" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label>Cap. Desmontado (μF)</label>
+      <input type="text" id="cap-desmontado" placeholder="ex: 2.45" inputmode="decimal">
     </div>
   </div>
 
@@ -429,6 +462,11 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
     <input type="text" id="calco-busca" placeholder="Código Bosch (ex: 0445117084)" inputmode="numeric">
     <button class="btn btn-primary" id="btn-calcular">Calcular</button>
   </div>
+
+  <button class="btn btn-secondary" id="btn-relatorio-calco" onclick="gerarRelatorioPDFCalco()" style="display:none;width:100%;margin-bottom:12px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#10b981;font-weight:600;gap:8px;align-items:center;justify-content:center">
+    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zM9.5 3A1.5 1.5 0 0 1 11 4.5h2v.5H9.5V3zM4.5 12.5a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1h-7zm0-2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1h-7zm0-2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1h-7zm0-2a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1h-4z"/></svg>
+    📄 Exibir Relatório / Imprimir PDF
+  </button>
 
   <div id="calco-resultado"></div>
 
@@ -571,9 +609,9 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 
     <div class="section-title" style="margin-top:20px">Calços da Montagem Atual</div>
     <p style="color:var(--text-secondary);font-size:12px;margin:-8px 0 12px">Digite os calços que está usando agora:</p>
-    <div class="field"><label>Calço Marcha Lenta (mm)</label><div style="display:flex;gap:10px;align-items:center"><input type="text" id="verif-meu-calcoML" placeholder="1.65" inputmode="decimal" style="width:100px;flex:none"><span id="verif-status-calcoML" style="font-weight:700;font-size:15px"></span></div></div>
-    <div class="field"><label>Calço do Tucho (mm)</label><div style="display:flex;gap:10px;align-items:center"><input type="text" id="verif-meu-calcoTucho" placeholder="2.60" inputmode="decimal" style="width:100px;flex:none"><span id="verif-status-calcoTucho" style="font-weight:700;font-size:15px"></span></div></div>
-    <div class="field"><label>AH / Gap</label><div style="display:flex;gap:10px;align-items:center"><input type="text" id="verif-meu-ahGap" placeholder="30" inputmode="decimal" style="width:100px;flex:none"><span id="verif-status-ahGap" style="font-weight:700;font-size:15px"></span></div></div>
+    <div class="field"><label>Calço Marcha Lenta (mm)</label><div style="display:flex;gap:10px;align-items:center"><input type="text" id="verif-meu-calcoML" placeholder="1.65" inputmode="decimal" style="width:100px;flex:none"><span id="verif-status-calcoML" style="font-weight:700;font-size:15px;white-space:nowrap"></span><div id="verif-barra-calcoML" style="flex:1;min-width:0"></div></div></div>
+    <div class="field"><label>Calço do Tucho (mm)</label><div style="display:flex;gap:10px;align-items:center"><input type="text" id="verif-meu-calcoTucho" placeholder="2.60" inputmode="decimal" style="width:100px;flex:none"><span id="verif-status-calcoTucho" style="font-weight:700;font-size:15px;white-space:nowrap"></span><div id="verif-barra-calcoTucho" style="flex:1;min-width:0"></div></div></div>
+    <div class="field"><label>AH / Gap</label><div style="display:flex;gap:10px;align-items:center"><input type="text" id="verif-meu-ahGap" placeholder="30" inputmode="decimal" style="width:100px;flex:none"><span id="verif-status-ahGap" style="font-weight:700;font-size:15px;white-space:nowrap"></span><div id="verif-barra-ahGap" style="flex:1;min-width:0"></div></div></div>
     <button class="btn btn-primary" onclick="compararCalcos()" style="width:100%;margin-top:8px">✔ Comparar</button>
   </div>
 </div>
@@ -591,6 +629,10 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
       <button class="btn btn-primary" onclick="buscarPlano()" style="width:auto;padding:10px 20px">🔍</button>
     </div>
   </div>
+
+  <button class="btn btn-secondary" id="btn-relatorio-plano" onclick="gerarRelatorioPDFPlano()" style="display:none;width:100%;margin-bottom:12px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);color:#3b82f6;font-weight:600;gap:8px;align-items:center;justify-content:center">
+    📄 Exibir Relatório / Imprimir PDF
+  </button>
 
   <div id="plano-resultado" style="display:none;margin-top:16px">
     <div id="plano-titulo" style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:16px"></div>
@@ -640,7 +682,7 @@ function limparCadastro() {
 }
 
 function limparBancada() {
-  ['bancada-cod','bancada-nome','capacitancia','resistencia','amperagem-carga','ah-gap','mola','prof-bico','arruela','fluxo-ponteira','calco-tucho','codificacao',
+  ['bancada-cod','bancada-nome','capacitancia','resistencia','amperagem-carga','cap-desmontado','ah-gap','mola','prof-bico','arruela','fluxo-ponteira','calco-tucho','codificacao',
    'pc-vazao','pc-tempo','ret-vazao','pre-vazao','pre-tempo',
    'ml-vazao','ml-tempo','cp-vazao','cp-tempo'
   ].forEach(id => document.getElementById(id).value = '');
@@ -648,6 +690,7 @@ function limparBancada() {
 }
 
 function cadastrar() {
+  if (!isOwner) { showStatus('status-cadastro', 'error', 'Modo visualização — sem permissão para cadastrar'); return; }
   const cod = getVal('cod-bosch');
   if (!cod) {
     showStatus('status-cadastro', 'error', 'Preencha o Código Bosch');
@@ -686,11 +729,29 @@ function cadastrar() {
 // --- Persistência via Artifact DB (cross-device) + localStorage (fallback) ---
 let artDB = null;
 let chatSample = null;
+let artDictation = null;
+let isOwner = true; // default true (fallback se user cap não disponível)
 (async function initDB() {
   try {
     if (window.claude && window.claude.use) {
       artDB = await claude.use("db");
       chatSample = await claude.use("sample");
+      // Detectar owner vs viewer
+      try {
+        const user = await claude.use("user");
+        if (user) {
+          isOwner = (await user.isOwner()) ?? false;
+        }
+      } catch(ue) { isOwner = true; }
+      if (!isOwner) aplicarModoVisualizacao();
+      // Inicializar dictation (pode ser null se navegador não suporta)
+      try {
+        artDictation = await claude.use("dictation");
+      } catch(de) { artDictation = null; }
+      if (!artDictation) {
+        const micBtn = document.getElementById('btn-chat-mic');
+        if (micBtn) micBtn.style.display = 'none';
+      }
     }
   } catch(e) {}
   // Após inicializar o db, carregar dados
@@ -708,6 +769,54 @@ let chatSample = null;
   }, 100);
   carregarFaixasDB();
 })();
+
+function aplicarModoVisualizacao() {
+  // Badge
+  const badge = document.getElementById('viewer-badge');
+  if (badge) badge.style.display = 'inline-block';
+
+  // Esconder aba Chat (sample não funciona para visitantes)
+  const tabChat = document.querySelector('.tab[data-tab="chat"]');
+  if (tabChat) tabChat.classList.add('viewer-hidden');
+
+  // Se a aba ativa é Chat, mudar para Calço Ideal
+  const panelChat = document.getElementById('panel-chat');
+  if (panelChat && panelChat.classList.contains('active')) {
+    panelChat.classList.remove('active');
+    if (tabChat) tabChat.classList.remove('active');
+    const tabCalco = document.querySelector('.tab[data-tab="calco"]');
+    const panelCalco = document.getElementById('panel-calco');
+    if (tabCalco) tabCalco.classList.add('active');
+    if (panelCalco) panelCalco.classList.add('active');
+  }
+
+  // Desabilitar Cadastrar (somente leitura)
+  const panelCad = document.getElementById('panel-cadastrar');
+  if (panelCad) panelCad.classList.add('viewer-disabled');
+
+  // Desabilitar Teste de Bancada (inputs + salvar), mas manter botão Relatório Tecnomotor ativo
+  const panelBanc = document.getElementById('panel-bancada');
+  if (panelBanc) {
+    panelBanc.querySelectorAll('input, select').forEach(el => {
+      el.style.opacity = '0.5';
+      el.style.pointerEvents = 'none';
+    });
+    // Esconder botões Limpar e Salvar Teste
+    panelBanc.querySelectorAll('.btn-row .btn').forEach(btn => {
+      btn.style.opacity = '0.35';
+      btn.style.pointerEvents = 'none';
+    });
+    // Manter botão Relatório Tecnomotor ativo (não está dentro de .btn-row)
+  }
+
+  // Desabilitar Regulagem
+  const panelReg = document.getElementById('panel-regulagem');
+  if (panelReg) panelReg.classList.add('viewer-disabled');
+
+  // Verificação: NÃO desabilitar (visitante pode usar inputs e Comparar)
+  // Calço Ideal: NÃO desabilitar (visitante pode buscar e gerar relatório)
+  // Planos de Teste: NÃO desabilitar (visitante pode buscar e gerar relatório)
+}
 
 function getCadastros() {
   try { return JSON.parse(localStorage.getItem('cadastros_piezo') || '[]'); } catch(e) { return []; }
@@ -875,7 +984,7 @@ async function sincronizarCompleto(tipo) {
         else {
           const idx = locais.findIndex(l => l.hora === t.hora);
           if (idx !== -1) {
-            const campos = ['calcoML','calcoTucho','mola','profBico','ahGap','capacitancia','resistencia','amperagem','codificacao','fluxoPonteira'];
+            const campos = ['calcoML','calcoTucho','mola','profBico','ahGap','capacitancia','capDesmontado','resistencia','amperagem','codificacao','fluxoPonteira','numTeste'];
             campos.forEach(c => { if (t[c] && t[c] !== locais[idx][c]) { locais[idx][c] = t[c]; changed = true; } });
           }
         }
@@ -913,7 +1022,8 @@ async function carregarCadastros() {
 }
 // carregarCadastros() é chamado por initDB() após inicializar o db
 
-function salvarBancada() {
+async function salvarBancada() {
+  if (!isOwner) { showStatus('status-bancada', 'error', 'Modo visualização — sem permissão para salvar'); return; }
   const cod = getVal('bancada-cod');
   if (!cod) {
     showStatus('status-bancada', 'error', 'Preencha o Código Bosch do injetor');
@@ -926,6 +1036,7 @@ function salvarBancada() {
   if (bancadaNome) msg += `Bancada: ${bancadaNome}\n`;
   const campos = [
     ['capacitancia', 'Capacitância', 'μF'],
+    ['cap-desmontado', 'Cap. Desmontado', 'μF'],
     ['resistencia', 'Resistência', 'kΩ'],
     ['amperagem-carga', 'Amperagem c/ Carga', 'mA'],
     ['ah-gap', 'AH/Gap', ''],
@@ -975,6 +1086,7 @@ function salvarBancada() {
     capacitancia: getVal('capacitancia'),
     resistencia: getVal('resistencia'),
     amperagem: getVal('amperagem-carga'),
+    capDesmontado: getVal('cap-desmontado'),
     ahGap: getVal('ah-gap'),
     mola: getVal('mola'),
     profBico: getVal('prof-bico'),
@@ -989,8 +1101,8 @@ function salvarBancada() {
     codificacao: getVal('codificacao'),
     hora: new Date().toLocaleString('pt-BR')
   };
+  await salvarTesteStorage(testeData);
   adicionarCardTeste(testeData);
-  salvarTesteStorage(testeData);
   limparBancada();
 }
 
@@ -1001,8 +1113,17 @@ function getTestesStorage() {
 function salvarTestesStorage(arr) {
   try { localStorage.setItem('testes_bancada', JSON.stringify(arr)); } catch(e) {}
 }
-function salvarTesteStorage(t) {
-  const arr = getTestesStorage(); arr.push(t); salvarTestesStorage(arr);
+async function salvarTesteStorage(t) {
+  const arr = getTestesStorage();
+  // Auto-numerar: buscar maior numTeste do localStorage + db
+  let maxNum = arr.reduce((mx, x) => Math.max(mx, parseInt(x.numTeste || '0') || 0), 0);
+  try {
+    const dbAll = await dbLoadTestes();
+    const dbMax = dbAll.reduce((mx, x) => Math.max(mx, parseInt(x.numTeste || '0') || 0), 0);
+    if (dbMax > maxNum) maxNum = dbMax;
+  } catch(e) {}
+  t.numTeste = String(maxNum + 1);
+  arr.push(t); salvarTestesStorage(arr);
   dbSaveTeste(t);
 }
 
@@ -1019,6 +1140,7 @@ function adicionarCardTeste(t, scroll = true) {
   let detalhes = '';
   const addLine = (label, val, unit) => { if (val) detalhes += `<span>${label}: <strong>${val}</strong>${unit ? ' '+unit : ''}</span>`; };
   addLine('Cap.', t.capacitancia, 'μF');
+  addLine('Cap.Desm.', t.capDesmontado, 'μF');
   addLine('Res.', t.resistencia, 'kΩ');
   addLine('Amp.', t.amperagem, 'mA');
   addLine('AH', t.ahGap, '');
@@ -1041,6 +1163,7 @@ function adicionarCardTeste(t, scroll = true) {
   card.innerHTML = `
     <div class="card-header">
       <span class="card-title">${t.cod}</span>
+      ${t.numTeste ? '<span class="card-badge" style="background:rgba(255,193,7,0.15);color:#f59e0b;font-weight:700">#' + t.numTeste + '</span>' : ''}
       <span class="card-badge" style="background:rgba(45,122,246,0.15);color:var(--accent)">🔧 Teste</span>
       <span class="card-badge" style="background:rgba(0,200,83,0.15);color:var(--success)">✅ Aprovado</span>
     </div>
@@ -1068,6 +1191,7 @@ function editarTeste(cardId) {
   document.getElementById('capacitancia').value = t.capacitancia || '';
   document.getElementById('resistencia').value = t.resistencia || '';
   document.getElementById('amperagem-carga').value = t.amperagem || '';
+  document.getElementById('cap-desmontado').value = t.capDesmontado || '';
   document.getElementById('ah-gap').value = t.ahGap || '';
   document.getElementById('mola').value = t.mola || '';
   document.getElementById('prof-bico').value = t.profBico || '';
@@ -1131,7 +1255,125 @@ async function carregarTestes() {
 }
 // carregarTestes() é chamado por initDB() após inicializar o db
 
+async function gerarRelatorioTecnomotor() {
+  const cod = getVal('bancada-cod');
+  if (!cod) { showToast('Digite o código Bosch primeiro'); return; }
 
+  // Buscar cadastro
+  const cadastros = getCadastros();
+  const cad = cadastros.find(c => c.cod === cod);
+
+  // Buscar testes do localStorage + db
+  let testes = getTestesStorage().filter(t => t.cod === cod || t.codigoBosch === cod);
+  try {
+    const dbAll = await dbLoadTestes();
+    const dbFiltrados = dbAll.filter(t => t.cod === cod || t.codigoBosch === cod);
+    // Mesclar com dedup
+    const dbNumMap = {};
+    dbFiltrados.forEach(t => { if (t.numTeste && t.codificacao) dbNumMap[t.codificacao] = t.numTeste; });
+    const vistos = new Set();
+    const unicos = [];
+    [...testes, ...dbFiltrados].forEach(t => {
+      const key = t.codificacao || t.hora || Math.random();
+      if (!vistos.has(key)) {
+        vistos.add(key);
+        if (!t.numTeste && t.codificacao && dbNumMap[t.codificacao]) t.numTeste = dbNumMap[t.codificacao];
+        unicos.push(t);
+      }
+    });
+    testes = unicos;
+  } catch(e) {}
+
+  if (testes.length === 0) { showToast('Nenhum teste encontrado para ' + cod); return; }
+
+  // Ordenar por numTeste ou data
+  testes.sort((a, b) => (parseInt(a.numTeste || '0') || 0) - (parseInt(b.numTeste || '0') || 0));
+
+  // Pegar soma de calços helper
+  function pNum(v) { return parseFloat(String(v || '0').replace(',', '.')); }
+  function somaCalcos(t) {
+    return pNum(t.calcoML) + pNum(t.calcoTucho) + pNum(t.mola) + pNum(t.profBico);
+  }
+
+  // Gerar HTML para impressão em nova janela
+  const hoje = new Date().toLocaleDateString('pt-BR');
+
+  // Tabela de testes
+  let rows = '';
+  testes.forEach((t, i) => {
+    const soma = somaCalcos(t);
+    const bg = i % 2 === 0 ? '#fff' : '#f8f9fa';
+    rows += '<tr style="background:' + bg + '">' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;font-weight:700;color:#d97706;text-align:center">' + (t.numTeste ? '#' + t.numTeste : (i+1)) + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;font-weight:600;font-family:monospace;font-size:10px">' + (t.codificacao || '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;text-align:center">' + (t.capacitancia || '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;text-align:center">' + (t.capDesmontado || '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;text-align:center">' + (t.resistencia || '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;text-align:center">' + (t.ahGap || '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;text-align:center">' + (t.mola || '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;text-align:center">' + (t.profBico || '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;text-align:center">' + (t.calcoML || '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;text-align:center">' + (t.calcoTucho || '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;text-align:center;font-weight:700">' + (soma ? soma.toFixed(3) : '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;text-align:center">' + (t.pcTempo || '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;text-align:center">' + (t.pcVazao || '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;text-align:center">' + (t.retVazao || '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;text-align:center">' + (t.preVazao || '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;text-align:center">' + (t.mlVazao || '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;text-align:center">' + (t.cpVazao || '—') + '</td>' +
+      '<td style="border:1px solid #ccc;padding:5px 4px;font-size:9px;white-space:nowrap">' + (t.hora || '—') + '</td>' +
+    '</tr>';
+  });
+
+  const htmlPDF = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Relatório Tecnomotor — ' + cod + '</title><style>' +
+    '@page{size:A4 landscape;margin:12mm}' +
+    'body{font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;margin:0;padding:16px}' +
+    '.header{text-align:center;border-bottom:3px solid #2d7af6;padding-bottom:12px;margin-bottom:14px}' +
+    '.header h1{margin:0;font-size:20px;color:#1a1a2e}' +
+    '.header h2{margin:4px 0 0;font-size:14px;color:#2d7af6;font-weight:600}' +
+    '.header h3{margin:4px 0 0;font-size:12px;color:#555;font-weight:400}' +
+    '.meta{display:flex;justify-content:space-between;font-size:11px;color:#555;margin-bottom:14px;border-bottom:1px solid #ddd;padding-bottom:8px}' +
+    'table{width:100%;border-collapse:collapse;font-size:10px}' +
+    'thead th{background:#1a1a2e;color:#fff;padding:6px 4px;text-align:center;font-size:10px;border:1px solid #333}' +
+    'thead th:first-child{text-align:center}' +
+    '.footer{margin-top:16px;text-align:center;font-size:9px;color:#999;border-top:1px solid #ddd;padding-top:8px}' +
+    '</style></head><body>' +
+    '<div class="header">' +
+    '<h1>RELATÓRIO ESPECIAL — TECNOMOTOR TM514</h1>' +
+    '<h2>Injetor Piezo Bosch ' + cod + '</h2>' +
+    (cad ? '<h3>' + (cad.veiculo || '') + (cad.motor ? ' — Motor ' + cad.motor : '') + '</h3>' : '') +
+    '</div>' +
+    '<div class="meta">' +
+    '<div><strong>Código Bosch:</strong> ' + cod + '</div>' +
+    '<div><strong>Total de Testes:</strong> ' + testes.length + '</div>' +
+    '<div><strong>Data:</strong> ' + hoje + '</div>' +
+    '</div>' +
+    '<table><thead><tr>' +
+    '<th>#</th><th>Codificação</th><th>Cap. (μF)</th><th>Cap.Desm. (μF)</th><th>Res. (kΩ)</th>' +
+    '<th>AH</th><th>Mola</th><th>Prof.</th><th>Calço ML</th><th>Tucho</th><th>Soma</th>' +
+    '<th>T.Resp PC (μs)</th><th>PC</th><th>Ret</th><th>Pré</th><th>ML</th><th>CP</th><th>Data</th>' +
+    '</tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<div class="footer">' +
+    'Agente Diesel — Bicos Injetores Piezo Bosch CRI3 | Bancada Tecnomotor TM514 | Gerado em ' + hoje +
+    '</div></body></html>';
+
+  const w = window.open('', '_blank');
+  if (w) {
+    w.document.write(htmlPDF);
+    w.document.close();
+    setTimeout(() => { w.print(); }, 500);
+  } else {
+    showToast('Permita pop-ups para gerar o PDF.');
+  }
+}
+
+function copiarCodificacoes() {
+  const cod = getVal('bancada-cod');
+  let testes = getTestesStorage().filter(t => t.cod === cod || t.codigoBosch === cod);
+  testes.sort((a, b) => (parseInt(a.numTeste || '0') || 0) - (parseInt(b.numTeste || '0') || 0));
+  const texto = testes.filter(t => t.codificacao).map(t => (t.numTeste ? 'Teste #' + t.numTeste + ': ' : '') + t.codificacao).join('\n');
+  try { navigator.clipboard.writeText(texto); showToast('Codificações copiadas!'); } catch(e) { showToast('Erro ao copiar'); }
+}
 
 function buscarParaBancada() {
   const q = getVal('bancada-cod');
@@ -1220,10 +1462,13 @@ async function calcularCalco() {
 
 function renderCalco(cod, testes) {
   document.getElementById('calco-vazio').style.display = 'none';
+  document.getElementById('btn-relatorio-calco').style.display = 'flex';
+  window._calcoAtual = { cod, testes };
 
   const campos = [
     {section: 'Valores Elétricos'},
     {key: 'capacitancia', label: 'Capacitância', unit: 'μF'},
+    {key: 'capDesmontado', label: 'Cap. Desmontado', unit: 'μF'},
     {key: 'resistencia', label: 'Resistência', unit: 'kΩ'},
     {key: 'amperagem', label: 'Amperagem c/ Carga', unit: 'mA'},
     {section: 'Regulagem Mecânica'},
@@ -1258,31 +1503,406 @@ function renderCalco(cod, testes) {
   html += '<div class="calco-cod">' + cod + '</div>';
   html += '<div class="calco-info">' + testes.length + ' teste(s) encontrado(s)</div>';
   html += '</div>';
-  html += '<table class="calco-table"><thead><tr><th>Parâmetro</th><th>Mín</th><th>Máx</th><th>Média (Ideal)</th></tr></thead><tbody>';
+  html += '<table class="calco-table"><thead><tr><th>Parâmetro</th><th>Mín</th><th>Máx</th><th>Média (Ideal)</th><th style="border-bottom:2px solid #f59e0b">Mais Usado ✓</th></tr></thead><tbody>';
 
   campos.forEach(c => {
     if (c.section) {
-      html += '<tr class="calco-section-row"><td colspan="4">' + c.section + '</td></tr>';
+      html += '<tr class="calco-section-row"><td colspan="5">' + c.section + '</td></tr>';
       return;
     }
     const vals = testes.map(t => parseNum(t[c.key])).filter(v => !isNaN(v));
     if (vals.length === 0) {
-      html += '<tr><td>' + c.label + (c.unit ? ' (' + c.unit + ')' : '') + '</td><td>—</td><td>—</td><td>—</td></tr>';
+      html += '<tr><td>' + c.label + (c.unit ? ' (' + c.unit + ')' : '') + '</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>';
       return;
     }
     const min = Math.min(...vals);
     const max = Math.max(...vals);
     const media = vals.reduce((a, b) => a + b, 0) / vals.length;
+    // Calcular valor mais usado (moda) — agrupar por valor arredondado a 3 casas
+    const freq = {};
+    vals.forEach(v => {
+      const k = v.toFixed(3);
+      freq[k] = (freq[k] || 0) + 1;
+    });
+    let modaVal = vals[0], modaCount = 0;
+    Object.entries(freq).forEach(([k, count]) => {
+      if (count > modaCount) { modaCount = count; modaVal = parseFloat(k); }
+    });
+    // Checar se média é o mais próximo do mais usado
+    const mediaProxima = Math.abs(media - modaVal) < 0.01;
+    // Qual coluna sublinhar: mín, máx ou média
+    const distMin = Math.abs(min - modaVal);
+    const distMax = Math.abs(max - modaVal);
+    const distMedia = Math.abs(media - modaVal);
+    const menorDist = Math.min(distMin, distMax, distMedia);
+    const sublMin = menorDist === distMin;
+    const sublMax = menorDist === distMax && !sublMin;
+    const sublMedia = menorDist === distMedia && !sublMin && !sublMax;
+    const underStyle = 'text-decoration:underline;text-decoration-color:#f59e0b;text-underline-offset:3px;text-decoration-thickness:2px';
     html += '<tr>';
     html += '<td>' + c.label + (c.unit ? ' <span style="color:var(--text3)">(' + c.unit + ')</span>' : '') + '</td>';
-    html += '<td class="val-min">' + fmt(min) + '</td>';
-    html += '<td class="val-max">' + fmt(max) + '</td>';
-    html += '<td class="val-media">' + fmt(media) + '</td>';
+    html += '<td class="val-min"' + (sublMin ? ' style="' + underStyle + '"' : '') + '>' + fmt(min) + '</td>';
+    html += '<td class="val-max"' + (sublMax ? ' style="' + underStyle + '"' : '') + '>' + fmt(max) + '</td>';
+    html += '<td class="val-media"' + (sublMedia ? ' style="' + underStyle + '"' : '') + '>' + fmt(media) + '</td>';
+    html += '<td style="text-align:center;font-weight:700;color:#f59e0b">' + fmt(modaVal) + ' <span style="font-size:10px;color:var(--text3)">(' + modaCount + 'x)</span></td>';
     html += '</tr>';
   });
 
   html += '</tbody></table>';
   document.getElementById('calco-resultado').innerHTML = html;
+}
+
+function gerarRelatorioPDFCalco() {
+  const data = window._calcoAtual;
+  if (!data) { showToast('Calcule o calço ideal primeiro.'); return; }
+  const { cod, testes } = data;
+
+  const campos = [
+    {section: 'VALORES ELÉTRICOS'},
+    {key: 'capacitancia', label: 'Capacitância', unit: 'μF'},
+    {key: 'capDesmontado', label: 'Cap. Desmontado', unit: 'μF'},
+    {key: 'resistencia', label: 'Resistência', unit: 'kΩ'},
+    {key: 'amperagem', label: 'Amperagem c/ Carga', unit: 'mA'},
+    {section: 'REGULAGEM MECÂNICA'},
+    {key: 'ahGap', label: 'AH / Gap', unit: ''},
+    {key: 'mola', label: 'Mola', unit: 'mm'},
+    {key: 'profBico', label: 'Profundidade Bico', unit: 'mm'},
+    {key: 'calcoML', label: 'Calço M. Lenta', unit: 'mm'},
+    {key: 'fluxoPonteira', label: 'Fluxo Ponteira @4bar', unit: 'ml/min'},
+    {key: 'calcoTucho', label: 'Calço do Tucho', unit: 'mm'},
+    {section: 'RESULTADOS DE TESTE'},
+    {key: 'pcVazao', label: 'Vazão PC', unit: 'mm³/inj'},
+    {key: 'pcTempo', label: 'Tempo Resp. PC', unit: 'μs'},
+    {key: 'retVazao', label: 'Vazão Retorno', unit: 'ml/min'},
+    {key: 'preVazao', label: 'Vazão Pré', unit: 'mm³/inj'},
+    {key: 'preTempo', label: 'Tempo Resp. Pré', unit: 'μs'},
+    {key: 'mlVazao', label: 'Vazão ML', unit: 'mm³/inj'},
+    {key: 'mlTempo', label: 'Tempo Resp. ML', unit: 'μs'},
+    {key: 'cpVazao', label: 'Vazão CP', unit: 'mm³/inj'},
+    {key: 'cpTempo', label: 'Tempo Resp. CP', unit: 'μs'},
+  ];
+
+  function pN(v) { if (!v && v !== 0) return NaN; return parseFloat(String(v).replace(',', '.')); }
+  function fm(n) { if (isNaN(n)) return '—'; return n.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 3}); }
+
+  const hoje = new Date().toLocaleDateString('pt-BR');
+
+  let rows = '';
+  campos.forEach(c => {
+    if (c.section) {
+      rows += '<tr><td colspan="5" style="background:#1a1a2e;color:#10b981;font-weight:700;padding:8px 10px;border:1px solid #333;font-size:11px;letter-spacing:1px">' + c.section + '</td></tr>';
+      return;
+    }
+    const vals = testes.map(t => pN(t[c.key])).filter(v => !isNaN(v));
+    if (vals.length === 0) {
+      rows += '<tr><td style="border:1px solid #ccc;padding:6px 10px;font-weight:600">' + c.label + (c.unit ? ' (' + c.unit + ')' : '') + '</td><td style="border:1px solid #ccc;padding:6px;text-align:center">—</td><td style="border:1px solid #ccc;padding:6px;text-align:center">—</td><td style="border:1px solid #ccc;padding:6px;text-align:center">—</td><td style="border:1px solid #ccc;padding:6px;text-align:center">—</td></tr>';
+      return;
+    }
+    const min = Math.min(...vals);
+    const max = Math.max(...vals);
+    const media = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const freq = {};
+    vals.forEach(v => { const k = v.toFixed(3); freq[k] = (freq[k] || 0) + 1; });
+    let modaVal = vals[0], modaCount = 0;
+    Object.entries(freq).forEach(([k, count]) => { if (count > modaCount) { modaCount = count; modaVal = parseFloat(k); } });
+    const distMin = Math.abs(min - modaVal);
+    const distMax = Math.abs(max - modaVal);
+    const distMedia = Math.abs(media - modaVal);
+    const menorDist = Math.min(distMin, distMax, distMedia);
+    const sublMin = menorDist === distMin;
+    const sublMax = menorDist === distMax && !sublMin;
+    const sublMedia = menorDist === distMedia && !sublMin && !sublMax;
+    const ul = 'text-decoration:underline;text-decoration-color:#f59e0b;text-underline-offset:3px;text-decoration-thickness:2px';
+    rows += '<tr>';
+    rows += '<td style="border:1px solid #ccc;padding:6px 10px;font-weight:600">' + c.label + (c.unit ? ' (' + c.unit + ')' : '') + '</td>';
+    rows += '<td style="border:1px solid #ccc;padding:6px;text-align:center;color:#2563eb;' + (sublMin ? ul : '') + '">' + fm(min) + '</td>';
+    rows += '<td style="border:1px solid #ccc;padding:6px;text-align:center;color:#dc2626;' + (sublMax ? ul : '') + '">' + fm(max) + '</td>';
+    rows += '<td style="border:1px solid #ccc;padding:6px;text-align:center;color:#059669;font-weight:700;' + (sublMedia ? ul : '') + '">' + fm(media) + '</td>';
+    rows += '<td style="border:1px solid #ccc;padding:6px;text-align:center;color:#d97706;font-weight:700">' + fm(modaVal) + ' (' + modaCount + 'x)</td>';
+    rows += '</tr>';
+  });
+
+  const htmlPDF = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Relatório Calço Ideal — ' + cod + '</title><style>' +
+    '@page{size:A4;margin:15mm}' +
+    'body{font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;margin:0;padding:20px}' +
+    '.header{text-align:center;border-bottom:3px solid #10b981;padding-bottom:12px;margin-bottom:16px}' +
+    '.header h1{margin:0;font-size:18px;color:#1a1a2e}' +
+    '.header h2{margin:4px 0 0;font-size:14px;color:#10b981;font-weight:600}' +
+    '.meta{display:flex;justify-content:space-between;font-size:11px;color:#555;margin-bottom:16px;border-bottom:1px solid #ddd;padding-bottom:8px}' +
+    'table{width:100%;border-collapse:collapse;font-size:11px}' +
+    'thead th{background:#1a1a2e;color:#fff;padding:8px 10px;text-align:center;font-size:11px;border:1px solid #333}' +
+    'thead th:first-child{text-align:left}' +
+    '.footer{margin-top:20px;text-align:center;font-size:9px;color:#999;border-top:1px solid #ddd;padding-top:8px}' +
+    '.legenda{margin-top:12px;font-size:10px;color:#555;display:flex;gap:16px;justify-content:center}' +
+    '.legenda span{display:flex;align-items:center;gap:4px}' +
+    '.dot{width:10px;height:10px;border-radius:50%;display:inline-block}' +
+    '</style></head><body>' +
+    '<div class="header">' +
+    '<h1>RELATÓRIO DE CALÇO IDEAL</h1>' +
+    '<h2>Injetor Piezo Bosch CRI3</h2>' +
+    '</div>' +
+    '<div class="meta">' +
+    '<div><strong>Código Bosch:</strong> ' + cod + '</div>' +
+    '<div><strong>Testes analisados:</strong> ' + testes.length + '</div>' +
+    '<div><strong>Data:</strong> ' + hoje + '</div>' +
+    '</div>' +
+    '<table><thead><tr>' +
+    '<th style="text-align:left">Parâmetro</th>' +
+    '<th>Mínimo</th>' +
+    '<th>Máximo</th>' +
+    '<th>Média (Ideal)</th>' +
+    '<th style="border-bottom:2px solid #f59e0b">Mais Usado ✓</th>' +
+    '</tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<div class="legenda">' +
+    '<span><span class="dot" style="background:#2563eb"></span> Mínimo</span>' +
+    '<span><span class="dot" style="background:#dc2626"></span> Máximo</span>' +
+    '<span><span class="dot" style="background:#059669"></span> Média (Ideal)</span>' +
+    '<span><span class="dot" style="background:#d97706"></span> Mais Usado</span>' +
+    '<span>Sublinhado = mais próximo do Mais Usado</span>' +
+    '</div>' +
+    '<div class="footer">' +
+    'Agente Diesel — Bicos Injetores Piezo Bosch CRI3 | Bancada Tecnomotor TM514 | Gerado em ' + hoje +
+    '</div>' +
+    '</body></html>';
+
+  const w = window.open('', '_blank');
+  if (w) {
+    w.document.write(htmlPDF);
+    w.document.close();
+    setTimeout(() => { w.print(); }, 500);
+  } else {
+    showToast('Permita pop-ups para gerar o PDF.');
+  }
+}
+
+function gerarRelatorioPDFPlano() {
+  const d = window._planoAtual;
+  if (!d) { showToast('Busque um plano de teste primeiro.'); return; }
+  const { cod, plano } = d;
+  const hoje = new Date().toLocaleDateString('pt-BR');
+
+  // Buscar testes para classificar azuis/verdes
+  const campoMap = [
+    { passo: 'Plena Carga (PC)', campo: 'pcVazao', short: 'PC' },
+    { passo: 'Retorno (Ret)', campo: 'retVazao', short: 'Ret' },
+    { passo: 'Pré-injeção (Pré)', campo: 'preVazao', short: 'Pré' },
+    { passo: 'Marcha Lenta (ML)', campo: 'mlVazao', short: 'ML' },
+    { passo: 'Carga Parcial (CP)', campo: 'cpVazao', short: 'CP' }
+  ];
+
+  function pN(v) { if (!v && v !== 0) return NaN; return parseFloat(String(v).replace(',', '.')); }
+  function fm(n, dec) { if (isNaN(n)) return '—'; return n.toLocaleString('pt-BR', {minimumFractionDigits: dec||2, maximumFractionDigits: dec||3}); }
+
+  // Buscar testes do localStorage
+  const testesLS = getTestesStorage().filter(t => t.cod === cod || t.codigoBosch === cod);
+
+  // Renderizar em nova janela após carregar db
+  const fetchDB = (window.cowork && window.cowork.db)
+    ? window.cowork.db.query('testes', { where: [{ field: 'cod', op: '==', value: cod }] })
+        .then(r => (r.docs || r || []).map(d2 => d2.data || d2))
+        .catch(() => [])
+    : Promise.resolve([]);
+
+  fetchDB.then(dbTestes => {
+    const dbNumMap = {};
+    (dbTestes||[]).forEach(t => { if (t.numTeste && t.codificacao) dbNumMap[t.codificacao] = t.numTeste; });
+    const todos = [...testesLS, ...(dbTestes||[])];
+    const vistos = new Set();
+    const unicos = [];
+    todos.forEach(t => {
+      const key = t.codificacao || t.cod || Math.random();
+      if (!vistos.has(key)) {
+        vistos.add(key);
+        if (!t.numTeste && t.codificacao && dbNumMap[t.codificacao]) t.numTeste = dbNumMap[t.codificacao];
+        unicos.push(t);
+      }
+    });
+
+    // Classificar
+    const azuis = [], verdes = [];
+    unicos.forEach(t => {
+      let todosAzul = true, todosVerde = true;
+      const resultados = [];
+      campoMap.forEach((cm, i) => {
+        const val = pN(t[cm.campo]);
+        const p = plano.passos[i];
+        if (!p || isNaN(val)) { todosAzul = false; todosVerde = false; return; }
+        let cl = 'reprovado';
+        if (val >= p.azulMin && val <= p.azulMax) cl = 'azul';
+        else if (val >= p.verdMin && val <= p.verdMax) { cl = 'verde'; todosAzul = false; }
+        else { todosAzul = false; todosVerde = false; }
+        resultados.push({ nome: cm.short, val, cl });
+      });
+      if (todosAzul) azuis.push({ t, resultados });
+      else if (todosVerde) verdes.push({ t, resultados });
+    });
+
+    // Helper: calcular soma dos calços
+    function somaCalcos(t) {
+      const sv = [t.calcoML, t.calcoTucho, t.mola, t.profBico].map(v => v ? pN(v) : NaN);
+      return sv.every(v => !isNaN(v)) ? sv.reduce((a, b) => a + b, 0) : null;
+    }
+
+    // Helper: gerar bloco de faixas ideais
+    function blocoFaixas(lista, cor, label) {
+      if (lista.length < 2) return '';
+      const v = { calcoML: [], calcoTucho: [], ahGap: [], mola: [], profBico: [], soma: [] };
+      lista.forEach(item => {
+        const t = item.t;
+        if (t.calcoML) v.calcoML.push(pN(t.calcoML));
+        if (t.calcoTucho) v.calcoTucho.push(pN(t.calcoTucho));
+        if (t.ahGap) v.ahGap.push(pN(t.ahGap));
+        if (t.mola) v.mola.push(pN(t.mola));
+        if (t.profBico) v.profBico.push(pN(t.profBico));
+        const s = somaCalcos(t);
+        if (s !== null) v.soma.push(s);
+      });
+      const faixa = arr => arr.length ? fm(Math.min(...arr),3) + ' – ' + fm(Math.max(...arr),3) : '—';
+      const faixa2 = arr => arr.length ? fm(Math.min(...arr),2) + ' – ' + fm(Math.max(...arr),2) : '—';
+      const faixaI = arr => arr.length ? Math.min(...arr) + ' – ' + Math.max(...arr) : '—';
+      let h = '<div style="border:2px solid '+cor+';border-radius:6px;padding:12px;margin:12px 0">';
+      h += '<div style="font-weight:700;color:'+cor+';margin-bottom:8px">📐 Faixas Ideais — '+label+' ('+lista.length+' testes)</div>';
+      h += '<table style="width:100%;font-size:11px;border-collapse:collapse">';
+      h += '<tr><td style="padding:4px 6px;border:1px solid #ddd"><strong>Calço ML</strong></td><td style="padding:4px;border:1px solid #ddd;text-align:center">'+faixa(v.calcoML)+'</td>';
+      h += '<td style="padding:4px 6px;border:1px solid #ddd"><strong>Calço Tucho</strong></td><td style="padding:4px;border:1px solid #ddd;text-align:center">'+faixa(v.calcoTucho)+'</td></tr>';
+      h += '<tr><td style="padding:4px 6px;border:1px solid #ddd"><strong>AH/Gap</strong></td><td style="padding:4px;border:1px solid #ddd;text-align:center">'+faixaI(v.ahGap)+'</td>';
+      h += '<td style="padding:4px 6px;border:1px solid #ddd"><strong>Mola</strong></td><td style="padding:4px;border:1px solid #ddd;text-align:center">'+faixa2(v.mola)+' mm</td></tr>';
+      h += '<tr><td style="padding:4px 6px;border:1px solid #ddd"><strong>Prof. Bico</strong></td><td style="padding:4px;border:1px solid #ddd;text-align:center">'+faixa2(v.profBico)+' mm</td>';
+      h += '<td style="padding:4px 6px;border:1px solid #ddd"><strong>Soma Calços</strong></td><td style="padding:4px;border:1px solid #ddd;text-align:center;font-weight:700;color:'+cor+'">'+faixa(v.soma)+' mm</td></tr>';
+      h += '</table>';
+      // Distribuição 3 zonas
+      if (v.soma.length >= 2) {
+        const sMin = Math.min(...v.soma), sMax = Math.max(...v.soma), range = sMax - sMin;
+        const t1 = sMin + range/3, t2 = sMin + (range*2)/3;
+        const zonas = [{n:'Baixa',min:sMin,max:t1,c:0},{n:'Central',min:t1,max:t2,c:0},{n:'Alta',min:t2,max:sMax+0.001,c:0}];
+        v.soma.forEach(s => { if(s<t1) zonas[0].c++; else if(s<t2) zonas[1].c++; else zonas[2].c++; });
+        let best = zonas[0]; zonas.forEach(z => { if(z.c > best.c) best = z; });
+        h += '<div style="margin-top:8px;font-size:10px">';
+        zonas.forEach(z => {
+          const pct = ((z.c/v.soma.length)*100).toFixed(0);
+          const isBest = z === best && z.c > 0;
+          h += '<div style="margin-bottom:3px;display:flex;justify-content:space-between">';
+          h += '<span'+(isBest?' style="font-weight:700"':'')+'>'+z.n+' ('+fm(z.min,3)+' – '+(z===zonas[2]?fm(sMax,3):fm(z.max,3))+')</span>';
+          h += '<span'+(isBest?' style="font-weight:700"':'')+'>'+z.c+'/'+v.soma.length+' ('+pct+'%)'+(isBest?' ⭐':'')+'</span>';
+          h += '</div>';
+        });
+        h += '</div>';
+      }
+      h += '</div>';
+      return h;
+    }
+
+    // Helper: tabela de cards (testes individuais)
+    function tabelaTestes(lista, cor, label) {
+      if (lista.length === 0) return '<p style="font-size:11px;color:#999">Nenhum teste '+label+'.</p>';
+      let h = '<table style="width:100%;font-size:10px;border-collapse:collapse;margin-top:4px">';
+      h += '<thead><tr style="background:#1a1a2e;color:#fff">';
+      h += '<th style="padding:5px 4px;border:1px solid #333;text-align:left">#</th>';
+      h += '<th style="padding:5px 4px;border:1px solid #333;text-align:left">Codificação</th>';
+      h += '<th style="padding:5px 4px;border:1px solid #333">Calço ML</th>';
+      h += '<th style="padding:5px 4px;border:1px solid #333">Calço Tucho</th>';
+      h += '<th style="padding:5px 4px;border:1px solid #333">AH/Gap</th>';
+      h += '<th style="padding:5px 4px;border:1px solid #333">Mola</th>';
+      h += '<th style="padding:5px 4px;border:1px solid #333">Prof.Bico</th>';
+      h += '<th style="padding:5px 4px;border:1px solid #333">Soma</th>';
+      lista[0].resultados.forEach(r => { h += '<th style="padding:5px 4px;border:1px solid #333">'+r.nome+'</th>'; });
+      h += '</tr></thead><tbody>';
+      lista.forEach((item, idx) => {
+        const t = item.t;
+        const s = somaCalcos(t);
+        h += '<tr>';
+        h += '<td style="padding:4px;border:1px solid #ccc;text-align:center;color:#f59e0b;font-weight:700">'+(t.numTeste||idx+1)+'</td>';
+        h += '<td style="padding:4px;border:1px solid #ccc;font-weight:600">'+(t.codificacao||'—')+'</td>';
+        h += '<td style="padding:4px;border:1px solid #ccc;text-align:center">'+(t.calcoML||'—')+'</td>';
+        h += '<td style="padding:4px;border:1px solid #ccc;text-align:center">'+(t.calcoTucho||'—')+'</td>';
+        h += '<td style="padding:4px;border:1px solid #ccc;text-align:center">'+(t.ahGap||'—')+'</td>';
+        h += '<td style="padding:4px;border:1px solid #ccc;text-align:center">'+(t.mola||'—')+'</td>';
+        h += '<td style="padding:4px;border:1px solid #ccc;text-align:center">'+(t.profBico||'—')+'</td>';
+        h += '<td style="padding:4px;border:1px solid #ccc;text-align:center;font-weight:700;color:'+cor+'">'+(s!==null?fm(s,3):'—')+'</td>';
+        item.resultados.forEach(r => {
+          const bg = r.cl==='azul' ? '#e8f0fe' : r.cl==='verde' ? '#e6f7ed' : '#fde8e8';
+          const c2 = r.cl==='azul' ? '#2563eb' : r.cl==='verde' ? '#059669' : '#dc2626';
+          h += '<td style="padding:4px;border:1px solid #ccc;text-align:center;background:'+bg+';color:'+c2+';font-weight:600">'+fm(r.val,1)+'</td>';
+        });
+        h += '</tr>';
+      });
+      h += '</tbody></table>';
+      return h;
+    }
+
+    // Montar HTML do relatório
+    let faixasRows = '';
+    plano.passos.forEach(p => {
+      faixasRows += '<tr>';
+      faixasRows += '<td style="padding:6px 10px;border:1px solid #ccc;font-weight:600">'+p.nome+'</td>';
+      faixasRows += '<td style="padding:6px;border:1px solid #ccc;text-align:center;color:#22c55e">'+p.verdMin+'</td>';
+      faixasRows += '<td style="padding:6px;border:1px solid #ccc;text-align:center;color:#2563eb;font-weight:600">'+p.azulMin+'</td>';
+      faixasRows += '<td style="padding:6px;border:1px solid #ccc;text-align:center;color:#2563eb;font-weight:600">'+p.azulMax+'</td>';
+      faixasRows += '<td style="padding:6px;border:1px solid #ccc;text-align:center;color:#22c55e">'+p.verdMax+'</td>';
+      faixasRows += '</tr>';
+    });
+
+    const htmlPDF = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Relatório Plano de Teste — '+cod+'</title><style>' +
+      '@page{size:A4 landscape;margin:12mm}' +
+      'body{font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;margin:0;padding:16px;font-size:11px}' +
+      '.header{text-align:center;border-bottom:3px solid #3b82f6;padding-bottom:10px;margin-bottom:14px}' +
+      '.header h1{margin:0;font-size:18px;color:#1a1a2e}' +
+      '.header h2{margin:4px 0 0;font-size:13px;color:#3b82f6;font-weight:600}' +
+      '.meta{display:flex;justify-content:space-between;font-size:11px;color:#555;margin-bottom:14px;border-bottom:1px solid #ddd;padding-bottom:6px}' +
+      'table{width:100%;border-collapse:collapse}' +
+      'h3{font-size:14px;margin:16px 0 8px;page-break-after:avoid}' +
+      '.footer{margin-top:16px;text-align:center;font-size:9px;color:#999;border-top:1px solid #ddd;padding-top:6px}' +
+      '.legenda{margin:8px 0;font-size:10px;color:#555;display:flex;gap:14px;justify-content:center}' +
+      '.dot{width:10px;height:10px;border-radius:50%;display:inline-block;vertical-align:middle}' +
+      '</style></head><body>' +
+      '<div class="header">' +
+      '<h1>RELATÓRIO DE PLANO DE TESTE</h1>' +
+      '<h2>Injetor Piezo Bosch CRI3 — '+(plano.nome||cod)+'</h2>' +
+      '</div>' +
+      '<div class="meta">' +
+      '<div><strong>Código Bosch:</strong> '+cod+'</div>' +
+      '<div><strong>Total de testes:</strong> '+unicos.length+' | <strong>Azuis:</strong> '+azuis.length+' | <strong>Verdes:</strong> '+verdes.length+'</div>' +
+      '<div><strong>Data:</strong> '+hoje+'</div>' +
+      '</div>' +
+
+      // Tabela de faixas
+      '<h3 style="color:#1a1a2e">📋 Faixas de Aprovação</h3>' +
+      '<div class="legenda">' +
+      '<span><span class="dot" style="background:#ef4444"></span> Reprovado (fora)</span>' +
+      '<span><span class="dot" style="background:#22c55e"></span> Verde (aprovado)</span>' +
+      '<span><span class="dot" style="background:#3b82f6"></span> Azul (excelente)</span>' +
+      '</div>' +
+      '<table><thead><tr style="background:#1a1a2e;color:#fff">' +
+      '<th style="padding:6px 10px;text-align:left;border:1px solid #333">Passo</th>' +
+      '<th style="padding:6px;text-align:center;border:1px solid #333;color:#8aeb8a">Verde Mín</th>' +
+      '<th style="padding:6px;text-align:center;border:1px solid #333;color:#93b8f7">Azul Mín</th>' +
+      '<th style="padding:6px;text-align:center;border:1px solid #333;color:#93b8f7">Azul Máx</th>' +
+      '<th style="padding:6px;text-align:center;border:1px solid #333;color:#8aeb8a">Verde Máx</th>' +
+      '</tr></thead><tbody>'+faixasRows+'</tbody></table>' +
+
+      // Melhores Casos Azuis
+      '<h3 style="color:#3b82f6">🏆 Melhores Casos — Linha Azul ('+azuis.length+' de '+unicos.length+')</h3>' +
+      tabelaTestes(azuis, '#3b82f6', 'Linha Azul') +
+      blocoFaixas(azuis, '#3b82f6', 'Linha Azul') +
+
+      // Casos Verdes
+      '<h3 style="color:#22c55e">✅ Casos Aprovados — Linha Verde ('+verdes.length+' de '+unicos.length+')</h3>' +
+      tabelaTestes(verdes, '#22c55e', 'Linha Verde') +
+      blocoFaixas(verdes, '#22c55e', 'Linha Verde') +
+
+      '<div class="footer">' +
+      'Agente Diesel — Bicos Injetores Piezo Bosch CRI3 | Bancada Tecnomotor TM514 | Gerado em '+hoje +
+      '</div></body></html>';
+
+    const w = window.open('', '_blank');
+    if (w) {
+      w.document.write(htmlPDF);
+      w.document.close();
+      setTimeout(() => { w.print(); }, 500);
+    } else {
+      showToast('Permita pop-ups para gerar o PDF.');
+    }
+  });
 }
 
 // --- CHAT com Agente Diesel (via sample capability) ---
@@ -1334,10 +1954,190 @@ function adicionarBubble(tipo, texto) {
   const container = document.getElementById('chat-messages');
   const bubble = document.createElement('div');
   bubble.className = 'chat-bubble ' + tipo;
-  bubble.innerHTML = '<div class="chat-bubble-content">' + texto.replace(/\n/g, '<br>') + '</div>';
+  var html = '<div class="chat-bubble-content">' + texto.replace(/\n/g, '<br>') + '</div>';
+  if (tipo === 'assistant') {
+    html += '<button class="chat-share-btn" onclick="compartilharResposta(this)" title="Compartilhar">&#x1F4E4;</button>';
+  }
+  bubble.innerHTML = html;
   container.appendChild(bubble);
   container.scrollTop = container.scrollHeight;
   return bubble;
+}
+
+function compartilharResposta(btn) {
+  var bubble = btn.closest('.chat-bubble');
+  var conteudo = bubble.querySelector('.chat-bubble-content');
+  var texto = conteudo.innerText || conteudo.textContent;
+  var textoCompartilhar = '📋 Agente Diesel — Piezo CRI3\n\n' + texto;
+  // Usar capability downloads para gerar arquivo .txt compartilhável
+  try {
+    var dl = claude.use('downloads');
+    if (dl) {
+      var blob = new Blob([textoCompartilhar], { type: 'text/plain' });
+      dl.downloadBlob(blob, 'agente-diesel-resposta.txt');
+      showToast('Resposta salva como arquivo!');
+      return;
+    }
+  } catch(e) {}
+  // Fallback: copiar via textarea oculto (funciona em iframes)
+  var ta = document.createElement('textarea');
+  ta.value = textoCompartilhar;
+  ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+  if (ok) {
+    showToast('Resposta copiada!');
+  } else {
+    // Último fallback — mostrar texto para copiar manualmente
+    prompt('Copie o texto abaixo:', textoCompartilhar);
+  }
+}
+
+// === VOZ (Dictation Capability) ===
+let micActive = false;
+let micConfirmedText = '';
+let micLastFinal = '';
+let micLastFinalTime = 0;
+// Converter números por extenso em dígitos e resolver compostos do engine de voz
+// Ex: "0445 cento e dezessete 0 oitenta e 4" → "0445117084"
+function converterNumerosVoz(txt) {
+  if (!txt) return txt;
+  // Dicionário completo — português por extenso → valor numérico
+  const numWords = {
+    'zero':0,'um':1,'uma':1,'dois':2,'duas':2,'três':3,'tres':3,
+    'quatro':4,'cinco':5,'seis':6,'meia':6,'sete':7,'oito':8,'nove':9,
+    'dez':10,'onze':11,'doze':12,'treze':13,'catorze':14,'quatorze':14,
+    'quinze':15,'dezesseis':16,'dezeseis':16,'dezessete':17,'dezoito':18,'dezenove':19,
+    'vinte':20,'trinta':30,'quarenta':40,'cinquenta':50,
+    'sessenta':60,'setenta':70,'oitenta':80,'noventa':90,
+    'cem':100,'cento':100,
+    'duzentos':200,'duzentas':200,'trezentos':300,'trezentas':300,
+    'quatrocentos':400,'quatrocentas':400,'quinhentos':500,'quinhentas':500,
+    'seiscentos':600,'seiscentas':600,'setecentos':700,'setecentas':700,
+    'oitocentos':800,'oitocentas':800,'novecentos':900,'novecentas':900,
+    'mil':1000
+  };
+  // Fase 1: tokenizar e classificar
+  var tokens = txt.split(/\s+/);
+  var parsed = [];
+  for (var ti = 0; ti < tokens.length; ti++) {
+    var tok = tokens[ti];
+    var clean = tok.toLowerCase().replace(/[.,;:!?]+$/, '');
+    if (clean === 'vírgula') { parsed.push({t:'sep',s:','}); }
+    else if (clean === 'ponto') { parsed.push({t:'sep',s:'.'}); }
+    else if (numWords.hasOwnProperty(clean)) { parsed.push({t:'num',v:numWords[clean]}); }
+    else if (/^\d+$/.test(clean)) { parsed.push({t:'dig',v:parseInt(clean),s:clean}); }
+    else if (clean === 'e') { parsed.push({t:'e',r:tok}); }
+    else { parsed.push({t:'w',r:tok}); }
+  }
+  // Fase 2: resolver compostos — "cento e dezessete" → 117, "oitenta e quatro" → 84
+  var combined = [];
+  var pi = 0;
+  while (pi < parsed.length) {
+    var p = parsed[pi];
+    if (p.t === 'num' || p.t === 'dig') {
+      var val = p.v;
+      var origStr = p.t === 'dig' ? p.s : null;
+      var didComp = false;
+      var pj = pi + 1;
+      // Absorver "e" + número quando forma composto (100 e 17 → 117, 80 e 4 → 84)
+      while (pj + 1 < parsed.length && parsed[pj].t === 'e') {
+        var nx = parsed[pj + 1];
+        if ((nx.t === 'num' || nx.t === 'dig') && val >= 10 && val > nx.v && val % 10 === 0) {
+          val += nx.v; didComp = true; pj += 2;
+        } else break;
+      }
+      combined.push({t:'num', s: didComp ? String(val) : (origStr || String(val))});
+      pi = pj;
+    } else if (p.t === 'sep') {
+      combined.push({t:'sep', s: p.s}); pi++;
+    } else if (p.t === 'e') {
+      // "e" sozinho entre grupos numéricos → pular
+      var prevN = combined.length > 0 && combined[combined.length-1].t === 'num';
+      var nextN = pi+1 < parsed.length && (parsed[pi+1].t==='num' || parsed[pi+1].t==='dig');
+      if (prevN && nextN) { pi++; } // pular "e" conector
+      else { combined.push({t:'w', s: p.r}); pi++; }
+    } else {
+      combined.push({t:'w', s: p.r}); pi++;
+    }
+  }
+  // Fase 3: montar saída — concatenar números adjacentes
+  var output = '';
+  var lastNum = false;
+  for (var ci = 0; ci < combined.length; ci++) {
+    var c = combined[ci];
+    if (c.t === 'num') {
+      output += lastNum ? c.s : (output ? ' ' + c.s : c.s);
+      lastNum = true;
+    } else if (c.t === 'sep' && lastNum) {
+      output += c.s; // vírgula/ponto entre números
+    } else {
+      output += (output ? ' ' : '') + (c.s || '');
+      lastNum = false;
+    }
+  }
+  output = output.replace(/(\d)\s*([.,])\s*(\d)/g, '$1$2$3');
+  return output;
+}
+function toggleMic() {
+  if (!artDictation) {
+    addChatBubble('system', '⚠️ Ditado não disponível neste navegador. Use o app Claude Desktop atualizado ou Chrome.');
+    return;
+  }
+  const btn = document.getElementById('btn-chat-mic');
+  const icon = document.getElementById('mic-icon');
+  const input = document.getElementById('chat-input');
+  if (micActive) {
+    artDictation.stop();
+    return;
+  }
+  // Texto que já estava no campo antes de começar a gravar
+  micConfirmedText = input.value;
+  // Registrar callbacks ANTES de start()
+  artDictation.onPartial(function(ev) {
+    const parcial = converterNumerosVoz(ev.text || '');
+    const sep = micConfirmedText ? ' ' : '';
+    input.value = (micConfirmedText + sep + parcial).trimStart();
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+  });
+  artDictation.onFinal(function(ev) {
+    const finalizado = converterNumerosVoz(ev.text || '');
+    if (!finalizado) return;
+    // Proteção contra duplicação — ignorar se mesmo texto em menos de 1,5s
+    var agora = Date.now();
+    if (finalizado === micLastFinal && agora - micLastFinalTime < 1500) return;
+    micLastFinal = finalizado;
+    micLastFinalTime = agora;
+    const sep = micConfirmedText ? ' ' : '';
+    micConfirmedText = (micConfirmedText + sep + finalizado).trimStart();
+    input.value = micConfirmedText;
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+  });
+  artDictation.onState(function(ev) {
+    if (ev.state === 'listening') {
+      micActive = true;
+      btn.classList.add('recording');
+      icon.setAttribute('fill', '#ef4444');
+    } else if (ev.state === 'idle') {
+      micActive = false;
+      btn.classList.remove('recording');
+      icon.setAttribute('fill', 'var(--text2)');
+      micPartialText = '';
+      if (ev.reason === 'not_granted') {
+        // Usuário negou permissão — esconder botão
+        btn.style.display = 'none';
+        addChatBubble('system', '⚠️ Permissão de microfone negada.');
+      }
+    }
+  });
+  // start() direto do click — nada await antes dele
+  artDictation.start();
 }
 
 async function enviarChat() {
@@ -1348,6 +2148,10 @@ async function enviarChat() {
 
   input.value = '';
   input.style.height = 'auto';
+  micConfirmedText = '';
+  micLastFinal = '';
+  micLastFinalTime = 0;
+  if (micActive && artDictation) artDictation.stop();
 
   // Bubble do usuário
   if (temFoto && texto) {
@@ -1394,7 +2198,7 @@ async function enviarChat() {
   if (testes.length > 0) {
     prompt += 'TESTES DE BANCADA REALIZADOS:\n';
     for (const t of testes) {
-      let linha = `- Injetor: ${t.cod} | Data: ${t.hora || '-'}`;
+      let linha = `- ${t.numTeste ? 'Teste #' + t.numTeste + ' | ' : ''}Injetor: ${t.cod} | Data: ${t.hora || '-'}`;
       if (t.capacitancia) linha += ` | Cap: ${t.capacitancia} μF`;
       if (t.resistencia) linha += ` | Res: ${t.resistencia} kΩ`;
       if (t.amperagem) linha += ` | Amp: ${t.amperagem} mA`;
@@ -1509,6 +2313,16 @@ async function enviarChat() {
       typingBubble.querySelector('.chat-bubble-content').innerHTML = resposta.replace(/\n/g, '<br>');
     }
 
+    // Adicionar botão de compartilhar na resposta final
+    if (!typingBubble.querySelector('.chat-share-btn')) {
+      var shareBtn = document.createElement('button');
+      shareBtn.className = 'chat-share-btn';
+      shareBtn.innerHTML = '&#x1F4E4;';
+      shareBtn.title = 'Compartilhar';
+      shareBtn.onclick = function() { compartilharResposta(shareBtn); };
+      typingBubble.appendChild(shareBtn);
+    }
+
     chatHistory.push({ role: 'assistant', text: resposta });
 
   } catch(e) {
@@ -1521,13 +2335,8 @@ async function enviarChat() {
   document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
 }
 
-// Enter envia, Shift+Enter quebra linha
-document.getElementById('chat-input').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    enviarChat();
-  }
-});
+// Enter NÃO envia — só a seta envia (melhor para celular)
+// Enter apenas quebra linha normalmente no textarea
 
 // Auto-resize textarea do chat
 document.getElementById('chat-input').addEventListener('input', function() {
@@ -1673,6 +2482,7 @@ function repetirCalcos(n) {
 }
 
 function salvarRegulagem() {
+  if (!isOwner) { showStatus('status-regulagem', 'error', 'Modo visualização — sem permissão para salvar'); return; }
   const cod = getVal('reg-cod');
   if (!cod) { showStatus('status-regulagem', 'error', 'Preencha o Código Bosch'); return; }
 
@@ -2131,6 +2941,55 @@ function calcularStatsVerif(testes) {
   return result;
 }
 
+function renderMiniBarra(val, min, max, media) {
+  const range = max - min;
+  const margem = range * 0.5;
+  const barMin = min - margem;
+  const barMax = max + margem;
+  const barRange = barMax - barMin;
+  const centro = media || ((min + max) / 2);
+
+  let pos = ((val - barMin) / barRange) * 100;
+  pos = Math.max(2, Math.min(98, pos));
+  const posMinPct = ((min - barMin) / barRange) * 100;
+  const posMaxPct = ((max - barMin) / barRange) * 100;
+  const posCentroPct = ((centro - barMin) / barRange) * 100;
+
+  const dentro = val >= min && val <= max;
+  const distCentro = dentro ? Math.abs(val - centro) / (range / 2) : 2;
+
+  let cor, label;
+  if (!dentro) {
+    cor = '#ef4444'; label = val < min ? '▼ fino' : '▲ grosso';
+  } else if (distCentro <= 0.25) {
+    cor = '#3b82f6'; label = '● centro';
+  } else if (distCentro <= 0.6) {
+    cor = '#22c55e'; label = val < centro ? '◀ leve' : 'leve ▶';
+  } else {
+    cor = '#f59e0b'; label = val < centro ? '◀◀ tend.' : 'tend. ▶▶';
+  }
+
+  let h = '<div style="position:relative;height:20px;min-width:80px">';
+  // Fundo fora
+  h += '<div style="position:absolute;top:7px;left:0;right:0;height:6px;background:rgba(239,68,68,0.15);border-radius:3px"></div>';
+  // Faixa aprovada
+  h += '<div style="position:absolute;top:7px;left:'+posMinPct+'%;width:'+(posMaxPct-posMinPct)+'%;height:6px;background:rgba(34,197,94,0.3);border-radius:3px"></div>';
+  // Zona central
+  const cL = posMinPct + (posMaxPct - posMinPct)*0.3;
+  const cW = (posMaxPct - posMinPct)*0.4;
+  h += '<div style="position:absolute;top:7px;left:'+cL+'%;width:'+cW+'%;height:6px;background:rgba(59,130,246,0.35);border-radius:2px"></div>';
+  // Linha centro
+  h += '<div style="position:absolute;top:5px;left:'+posCentroPct+'%;width:1px;height:10px;background:rgba(59,130,246,0.5)"></div>';
+  // Marcador
+  h += '<div style="position:absolute;top:3px;left:'+pos+'%;transform:translateX(-50%)">';
+  h += '<div style="width:8px;height:8px;border-radius:50%;background:'+cor+';border:2px solid '+cor+';box-shadow:0 0 4px '+cor+'40"></div>';
+  h += '</div>';
+  // Label
+  h += '<div style="position:absolute;top:14px;left:'+pos+'%;transform:translateX(-50%);font-size:8px;color:'+cor+';font-weight:600;white-space:nowrap">'+label+'</div>';
+  h += '</div>';
+  return h;
+}
+
 function compararCalcos() {
   if (verifAprovados.length === 0) {
     showStatus('status-verificacao', 'error', 'Busque um injetor primeiro');
@@ -2138,26 +2997,31 @@ function compararCalcos() {
   }
 
   const params = [
-    { key: 'calcoML', inputId: 'verif-meu-calcoML', statusId: 'verif-status-calcoML' },
-    { key: 'calcoTucho', inputId: 'verif-meu-calcoTucho', statusId: 'verif-status-calcoTucho' },
-    { key: 'ahGap', inputId: 'verif-meu-ahGap', statusId: 'verif-status-ahGap' }
+    { key: 'calcoML', inputId: 'verif-meu-calcoML', statusId: 'verif-status-calcoML', barraId: 'verif-barra-calcoML' },
+    { key: 'calcoTucho', inputId: 'verif-meu-calcoTucho', statusId: 'verif-status-calcoTucho', barraId: 'verif-barra-calcoTucho' },
+    { key: 'ahGap', inputId: 'verif-meu-ahGap', statusId: 'verif-status-ahGap', barraId: 'verif-barra-ahGap' }
   ];
 
   let preenchidos = 0;
   params.forEach(p => {
     const val = verifParseNum(document.getElementById(p.inputId).value);
     const span = document.getElementById(p.statusId);
+    const barraDiv = document.getElementById(p.barraId);
     const s = verifStats[p.key];
 
     if (isNaN(val) || !s) {
       span.textContent = '';
+      if (barraDiv) barraDiv.innerHTML = '';
       return;
     }
     preenchidos++;
     if (val >= s.min && val <= s.max) {
       span.innerHTML = '<span style="color:#22c55e">✅ OK</span>';
     } else {
-      span.innerHTML = '<span style="color:#ef4444">❌ Errado</span>';
+      span.innerHTML = '<span style="color:#ef4444">❌ Fora</span>';
+    }
+    if (barraDiv) {
+      barraDiv.innerHTML = renderMiniBarra(val, s.min, s.max, s.media);
     }
   });
 
@@ -2219,6 +3083,8 @@ function buscarPlano() {
 
 function renderPlano(cod, plano) {
   document.getElementById('plano-resultado').style.display = 'block';
+  document.getElementById('btn-relatorio-plano').style.display = 'flex';
+  window._planoAtual = { cod, plano };
   document.getElementById('plano-titulo').textContent = plano.nome || cod;
 
   const barrasDiv = document.getElementById('plano-barras');
@@ -2327,125 +3193,48 @@ function gerarPdfAzuis() {
 
   if (azuis.length === 0) { alert('Nenhum teste Linha Azul encontrado.'); return; }
 
-  // Montar HTML do PDF
-  let h = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Linha Azul - ${cod}</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Helvetica,Arial,sans-serif;color:#1e1e1e;padding:0;background:#fff}
-@media print{@page{size:A4;margin:12mm 15mm}}
-.header{background:#2563eb;color:#fff;padding:20px 24px;text-align:center}
-.header h1{font-size:18px;margin-bottom:4px}
-.header p{font-size:12px;opacity:0.9}
-.body{padding:16px 24px}
-.resumo{color:#2563eb;font-size:14px;font-weight:700;margin-bottom:6px}
-.faixas{color:#666;font-size:9px;margin-bottom:12px}
-.card{border:1.5px solid #93c5fd;background:#eff6ff;border-radius:6px;padding:12px 14px;margin-bottom:10px;page-break-inside:avoid}
-.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.card-cod{font-size:13px;font-weight:700;color:#1e40af}
-.badge{font-size:9px;background:#dbeafe;color:#3b82f6;padding:2px 10px;border-radius:12px;font-weight:600}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;font-size:10px;margin-bottom:4px}
-.grid span{color:#666}
-.grid strong{color:#1e1e1e}
-.soma{font-size:11px;padding:4px 8px;background:rgba(59,130,246,0.1);border-radius:4px;margin-bottom:6px;display:inline-block}
-.soma strong{color:#2563eb}
-.vazoes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
-.vaz{font-size:10px;padding:2px 8px;border-radius:4px;background:rgba(59,130,246,0.1);color:#3b82f6;font-weight:500}
-.eletricos{font-size:9px;color:#888;margin-top:2px}
-hr{border:none;border-top:1px solid #ddd;margin:14px 0}
-.faixas-ideais h3{color:#2563eb;font-size:13px;margin-bottom:6px}
-.faixa-linha{font-size:10px;color:#444;margin-bottom:3px}
-.footer{text-align:center;color:#aaa;font-size:8px;margin-top:16px;padding-top:8px;border-top:1px solid #ddd}
-</style></head><body>`;
-
-  h += `<div class="header"><h1>Agente Diesel — Testes Linha Azul</h1>
-<p>Injetor: ${cod} &nbsp;|&nbsp; Plano: ${plano.nome || 'Padrão'} &nbsp;|&nbsp; ${new Date().toLocaleDateString('pt-BR')}</p></div>`;
-
-  h += `<div class="body">`;
-  h += `<div class="resumo">${azuis.length} teste${azuis.length>1?'s':''} aprovados com 100% Linha Azul</div>`;
-
-  // Faixas de referência
-  let fTxt = 'Faixas Azul: ';
-  const nomes = ['PC','Ret','Pré','ML','CP'];
-  plano.passos.forEach((p,i) => { if(i>0) fTxt+=' | '; fTxt += nomes[i]+': '+p.azulMin+'–'+p.azulMax; });
-  h += `<div class="faixas">${fTxt}</div><hr>`;
-
-  // Cards
-  azuis.forEach((item, idx) => {
+  // Salvar no artifact db para Claude gerar o arquivo
+  const testes_azuis = azuis.map((item, i) => {
     const t = item.t;
     const sVals = [t.calcoML,t.calcoTucho,t.mola,t.profBico].map(v=>v?pNum(v):NaN);
-    const allV = sVals.every(v=>!isNaN(v));
-    const soma = allV ? sVals.reduce((a,b)=>a+b,0).toFixed(3) : null;
-
-    h += `<div class="card"><div class="card-head">
-      <span class="card-cod">${idx+1}. ${t.codificacao||'Sem codificação'}</span>
-      <span class="badge">100% AZUL</span></div>`;
-
-    h += `<div class="grid">
-      <div><span>Calço ML:</span> <strong>${t.calcoML||'—'}</strong></div>
-      <div><span>Calço Tucho:</span> <strong>${t.calcoTucho||'—'}</strong></div>
-      <div><span>AH/Gap:</span> <strong>${t.ahGap||'—'}</strong></div></div>`;
-    h += `<div class="grid">
-      <div><span>Mola:</span> <strong>${t.mola?t.mola+' mm':'—'}</strong></div>
-      <div><span>Prof. Bico:</span> <strong>${t.profBico?t.profBico+' mm':'—'}</strong></div>
-      <div><span>Tempo:</span> <strong>${t.pcTempo?t.pcTempo+' μs':'—'}</strong></div></div>`;
-
-    if (soma) h += `<div class="soma"><span style="color:#666">Soma dos Calços:</span> <strong>${soma} mm</strong></div><br>`;
-
-    h += `<div class="vazoes">`;
-    item.resultados.forEach(r => {
-      const lbl = r.nome.split('(')[1]?.replace(')','') || r.nome;
-      h += `<span class="vaz">${lbl}: ${r.val}</span>`;
-    });
-    h += `</div>`;
-
-    const el = [];
-    if(t.capacitancia) el.push('Cap: '+t.capacitancia+' μF');
-    if(t.resistencia) el.push('Res: '+t.resistencia+' kΩ');
-    if(t.amperagem) el.push('Amp: '+t.amperagem+' mA');
-    if(t.fluxoPonteira) el.push('Fluxo: '+t.fluxoPonteira+' ml/min');
-    if(el.length) h += `<div class="eletricos">${el.join(' &nbsp;|&nbsp; ')}</div>`;
-
-    h += `</div>`;
+    const soma = sVals.every(v=>!isNaN(v)) ? sVals.reduce((a,b)=>a+b,0).toFixed(3) : null;
+    return {
+      num: i+1, codificacao: t.codificacao||'', calcoML: t.calcoML||'', calcoTucho: t.calcoTucho||'',
+      ahGap: t.ahGap||'', mola: t.mola||'', profBico: t.profBico||'', soma: soma,
+      pcTempo: t.pcTempo||'', capacitancia: t.capacitancia||'', resistencia: t.resistencia||'',
+      amperagem: t.amperagem||'', fluxoPonteira: t.fluxoPonteira||'',
+      vazoes: item.resultados.map(r => ({ nome: r.nome, val: r.val }))
+    };
   });
 
-  // Faixas Ideais
-  if (azuis.length >= 2) {
-    h += `<hr><div class="faixas-ideais"><h3>📊 Faixas Ideais (baseado nos testes Azul)</h3>`;
-    const vals = {calcoML:[],calcoTucho:[],ahGap:[],mola:[],profBico:[],soma:[]};
-    azuis.forEach(item => {
-      const t = item.t;
-      if(t.calcoML) vals.calcoML.push(pNum(t.calcoML));
-      if(t.calcoTucho) vals.calcoTucho.push(pNum(t.calcoTucho));
-      if(t.ahGap) vals.ahGap.push(pNum(t.ahGap));
-      if(t.mola) vals.mola.push(pNum(t.mola));
-      if(t.profBico) vals.profBico.push(pNum(t.profBico));
-      const sv = [t.calcoML,t.calcoTucho,t.mola,t.profBico].map(v=>v?pNum(v):NaN);
-      if(sv.every(v=>!isNaN(v))) vals.soma.push(sv.reduce((a,b)=>a+b,0));
-    });
-    [{l:'Calço ML',a:vals.calcoML,u:'mm'},{l:'Calço Tucho',a:vals.calcoTucho,u:'mm'},
-     {l:'AH/Gap',a:vals.ahGap,u:''},{l:'Mola',a:vals.mola,u:'mm'},
-     {l:'Prof. Bico',a:vals.profBico,u:'mm'},{l:'Soma Calços',a:vals.soma,u:'mm'}
-    ].forEach(c => {
-      if(c.a.length>=2) h += `<div class="faixa-linha"><strong>${c.l}:</strong> ${Math.min(...c.a).toFixed(3)} – ${Math.max(...c.a).toFixed(3)}${c.u?' '+c.u:''}</div>`;
-    });
-    h += `</div>`;
-  }
+  const nomes = ['PC','Ret','Pré','ML','CP'];
+  const faixasAzul = plano.passos.map((p,i) => ({ nome: nomes[i], min: p.azulMin, max: p.azulMax }));
 
-  h += `<div class="footer">Agente Diesel — Bicos Injetores Piezo Bosch CRI3 | Bancada Tecnomotor TM514</div>`;
-  h += `</div></body></html>`;
+  const docData = {
+    cod: cod, plano: plano.nome||'Padrão', data: new Date().toISOString(),
+    total: azuis.length, faixasAzul: faixasAzul, testes: testes_azuis,
+    status: 'pendente'
+  };
 
-  // Download via artifact downloads capability
+  // Tentar salvar no artifact db
   (async () => {
     try {
-      const downloads = await claude.use('downloads');
-      if (!downloads) { alert('Download não disponível. Recarregue a página.'); return; }
-      await downloads.save({
-        filename: 'Linha_Azul_' + cod + '_' + new Date().toISOString().slice(0,10) + '.html',
-        data: h
-      });
+      if (artDB) {
+        await artDB.set('relatorios/pdf_azul', docData);
+        alert('✅ Dados salvos! Agora peça no chat:\n\n"gerar relatório azul"');
+      } else if (window.claude && window.claude.use) {
+        const db = await claude.use('db');
+        if (db) {
+          await db.set('relatorios/pdf_azul', docData);
+          alert('✅ Dados salvos! Agora peça no chat:\n\n"gerar relatório azul"');
+        } else {
+          alert('❌ Banco de dados não disponível. Recarregue a página.');
+        }
+      } else {
+        alert('❌ Banco de dados não disponível. Recarregue a página.');
+      }
     } catch(e) {
-      if (e && e.code === 'declined') return; // usuário cancelou
-      alert('Erro ao gerar: ' + (e.message || e));
+      alert('❌ Erro ao salvar: ' + (e.message||e));
     }
   })();
 }
@@ -2475,13 +3264,25 @@ function carregarMelhoresCasos(cod, plano) {
     : Promise.resolve();
 
   fetchDB.then(() => {
+    // Criar mapa de numTeste do db por codificacao
+    const dbNumMap = {};
+    dbTestes.forEach(t => {
+      if (t.numTeste && t.codificacao) dbNumMap[t.codificacao] = t.numTeste;
+    });
     const todos = [...testes, ...dbTestes];
     // Deduplicar por codificação
     const vistos = new Set();
     const unicos = [];
     todos.forEach(t => {
       const key = t.codificacao || t.cod || Math.random();
-      if (!vistos.has(key)) { vistos.add(key); unicos.push(t); }
+      if (!vistos.has(key)) {
+        vistos.add(key);
+        // Mesclar numTeste do db se localStorage não tem
+        if (!t.numTeste && t.codificacao && dbNumMap[t.codificacao]) {
+          t.numTeste = dbNumMap[t.codificacao];
+        }
+        unicos.push(t);
+      }
     });
 
     if (unicos.length === 0) {
@@ -2548,7 +3349,7 @@ function carregarMelhoresCasos(cod, plano) {
       const isZonaAlta = cardSoma !== null && zonaAltaMin !== null && cardSoma >= zonaAltaMin;
       html += `<div style="background:var(--surface);border:1px solid ${isZonaAlta ? 'rgba(59,130,246,0.6)' : 'rgba(59,130,246,0.3)'};border-radius:var(--radius);padding:14px;margin-bottom:10px${isZonaAlta ? ';box-shadow:0 0 8px rgba(59,130,246,0.15)' : ''}">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <span style="font-size:14px;font-weight:700;color:var(--text)">${isZonaAlta ? '⭐ ' : ''}${t.codificacao || '—'}</span>
+          <span style="font-size:14px;font-weight:700;color:var(--text)">${isZonaAlta ? '⭐ ' : ''}${t.numTeste ? '<span style="color:#f59e0b">#' + t.numTeste + '</span> ' : ''}${t.codificacao || '—'}</span>
           <span style="font-size:11px;background:rgba(59,130,246,0.15);color:#3b82f6;padding:3px 10px;border-radius:20px;font-weight:600">100% AZUL</span>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:12px;margin-bottom:6px">
@@ -2578,7 +3379,7 @@ function carregarMelhoresCasos(cod, plano) {
 
     // Resumo das faixas ideais
     if (azuis.length >= 2) {
-      const vals = { calcoML: [], calcoTucho: [], ahGap: [], mola: [], profBico: [], soma: [] };
+      const vals = { calcoML: [], calcoTucho: [], ahGap: [], mola: [], profBico: [], soma: [], pcTempo: [] };
       azuis.forEach(item => {
         const t = item.t;
         if (t.calcoML) vals.calcoML.push(pNum(t.calcoML));
@@ -2586,6 +3387,7 @@ function carregarMelhoresCasos(cod, plano) {
         if (t.ahGap) vals.ahGap.push(pNum(t.ahGap));
         if (t.mola) vals.mola.push(pNum(t.mola));
         if (t.profBico) vals.profBico.push(pNum(t.profBico));
+        if (t.pcTempo) vals.pcTempo.push(pNum(t.pcTempo));
         const sVals = [t.calcoML, t.calcoTucho, t.mola, t.profBico].map(v => v ? parseFloat(String(v).replace(',','.')) : NaN);
         if (sVals.every(v => !isNaN(v))) vals.soma.push(sVals.reduce((a,b) => a+b, 0));
       });
@@ -2609,9 +3411,10 @@ function carregarMelhoresCasos(cod, plano) {
           <div><span style="color:var(--text3)">Calço Tucho</span><br><strong>${faixa(vals.calcoTucho)}</strong></div>
           <div><span style="color:var(--text3)">AH/Gap</span><br><strong>${faixaInt(vals.ahGap)}</strong></div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:8px">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:13px;margin-bottom:8px">
           <div><span style="color:var(--text3)">Mola</span><br><strong>${faixa2(vals.mola)} mm</strong></div>
           <div><span style="color:var(--text3)">Prof. Bico</span><br><strong>${faixa2(vals.profBico)} mm</strong></div>
+          <div><span style="color:var(--text3)">T.Resp PC</span><br><strong>${vals.pcTempo.length ? Math.min(...vals.pcTempo) + ' – ' + Math.max(...vals.pcTempo) + ' μs' : '—'}</strong></div>
         </div>
         <div style="font-size:13px;padding:8px 10px;background:rgba(59,130,246,0.12);border-radius:6px;text-align:center;margin-bottom:6px">
           <span style="color:var(--text3)">Soma dos Calços (ML+Tucho+Mola+Prof.Bico)</span><br><strong style="color:#3b82f6;font-size:15px">${faixa(vals.soma)} mm</strong>
@@ -2727,7 +3530,7 @@ function carregarMelhoresCasos(cod, plano) {
         const isZonaBest = cardSomaV !== null && verdeZonaBestMin !== null && cardSomaV >= verdeZonaBestMin && cardSomaV < verdeZonaBestMax;
         html += `<div style="background:var(--surface);border:1px solid ${isZonaBest ? 'rgba(34,197,94,0.6)' : 'rgba(34,197,94,0.3)'};border-radius:var(--radius);padding:14px;margin-bottom:10px${isZonaBest ? ';box-shadow:0 0 8px rgba(34,197,94,0.15)' : ''}">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <span style="font-size:14px;font-weight:700;color:var(--text)">${isZonaBest ? '⭐ ' : ''}${t.codificacao || '—'}</span>
+            <span style="font-size:14px;font-weight:700;color:var(--text)">${isZonaBest ? '⭐ ' : ''}${t.numTeste ? '<span style="color:#f59e0b">#' + t.numTeste + '</span> ' : ''}${t.codificacao || '—'}</span>
             <span style="font-size:11px;background:rgba(34,197,94,0.15);color:#22c55e;padding:3px 10px;border-radius:20px;font-weight:600">VERDE</span>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:12px;margin-bottom:6px">
@@ -2758,7 +3561,7 @@ function carregarMelhoresCasos(cod, plano) {
 
       // Faixas Ideais Verde
       if (verdes.length >= 2) {
-        const vv = { calcoML: [], calcoTucho: [], ahGap: [], mola: [], profBico: [], soma: [] };
+        const vv = { calcoML: [], calcoTucho: [], ahGap: [], mola: [], profBico: [], soma: [], pcTempo: [] };
         verdes.forEach(item => {
           const t = item.t;
           if (t.calcoML) vv.calcoML.push(pNum(t.calcoML));
@@ -2766,6 +3569,7 @@ function carregarMelhoresCasos(cod, plano) {
           if (t.ahGap) vv.ahGap.push(pNum(t.ahGap));
           if (t.mola) vv.mola.push(pNum(t.mola));
           if (t.profBico) vv.profBico.push(pNum(t.profBico));
+          if (t.pcTempo) vv.pcTempo.push(pNum(t.pcTempo));
           const sV = [t.calcoML, t.calcoTucho, t.mola, t.profBico].map(v => v ? parseFloat(String(v).replace(',','.')) : NaN);
           if (sV.every(v => !isNaN(v))) vv.soma.push(sV.reduce((a,b) => a+b, 0));
         });
@@ -2781,9 +3585,10 @@ function carregarMelhoresCasos(cod, plano) {
             <div><span style="color:var(--text3)">Calço Tucho</span><br><strong>${faixaV(vv.calcoTucho)}</strong></div>
             <div><span style="color:var(--text3)">AH/Gap</span><br><strong>${faixaIntV(vv.ahGap)}</strong></div>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:8px">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:13px;margin-bottom:8px">
             <div><span style="color:var(--text3)">Mola</span><br><strong>${faixa2V(vv.mola)} mm</strong></div>
             <div><span style="color:var(--text3)">Prof. Bico</span><br><strong>${faixa2V(vv.profBico)} mm</strong></div>
+            <div><span style="color:var(--text3)">T.Resp PC</span><br><strong>${vv.pcTempo.length ? Math.min(...vv.pcTempo) + ' – ' + Math.max(...vv.pcTempo) + ' μs' : '—'}</strong></div>
           </div>
           <div style="font-size:13px;padding:8px 10px;background:rgba(34,197,94,0.12);border-radius:6px;text-align:center;margin-bottom:6px">
             <span style="color:var(--text3)">Soma dos Calços (ML+Tucho+Mola+Prof.Bico)</span><br><strong style="color:#22c55e;font-size:15px">${faixaV(vv.soma)} mm</strong>
@@ -2855,6 +3660,99 @@ function carregarMelhoresCasos(cod, plano) {
     // Renderizar tudo no DOM
     div.innerHTML = html;
 
+    // Helper barra gráfica de posição
+    function renderBarraGrafica(val, min, max, corFaixa, nomeFaixa) {
+      const dentro = val >= min && val <= max;
+      const range = max - min;
+      const margem = range * 0.4; // 40% de margem visual fora da faixa
+      const barMin = min - margem;
+      const barMax = max + margem;
+      const barRange = barMax - barMin;
+      const centro = (min + max) / 2;
+
+      // Posição do valor na barra (0-100%)
+      let pos = ((val - barMin) / barRange) * 100;
+      pos = Math.max(1, Math.min(99, pos));
+
+      // Posição do min e max na barra
+      const posMin = ((min - barMin) / barRange) * 100;
+      const posMax = ((max - barMin) / barRange) * 100;
+      const posCentro = ((centro - barMin) / barRange) * 100;
+
+      // Distância do centro (0 = centro, 100 = extremo)
+      let distCentro = 0;
+      if (dentro) {
+        distCentro = Math.abs(val - centro) / (range / 2);
+      }
+
+      // Classificação textual
+      let label, emoji, labelCor;
+      if (!dentro) {
+        const diff = val < min ? (val - min) : (val - max);
+        const diffAbs = Math.abs(diff);
+        if (diffAbs > range * 0.5) { label = 'MUITO ' + (val < min ? 'FINO' : 'GROSSO'); emoji = '🔴'; }
+        else { label = val < min ? 'FINO — abaixo da faixa' : 'GROSSO — acima da faixa'; emoji = '⚠️'; }
+        labelCor = '#ef4444';
+      } else if (distCentro <= 0.25) {
+        label = 'CENTRO — posição ideal'; emoji = '🎯'; labelCor = corFaixa;
+      } else if (distCentro <= 0.6) {
+        label = val < centro ? 'LEVEMENTE FINO' : 'LEVEMENTE GROSSO'; emoji = '✅'; labelCor = corFaixa;
+      } else {
+        label = val < centro ? 'TENDENDO FINO' : 'TENDENDO GROSSO'; emoji = '⚡'; labelCor = '#f59e0b';
+      }
+
+      const diff = val < min ? (val - min).toFixed(3) : val > max ? '+' + (val - max).toFixed(3) : null;
+      const distCentroMm = (val - centro).toFixed(3);
+      const distCentroLabel = val >= centro ? '+' + distCentroMm : distCentroMm;
+
+      let h = '<div style="background:' + (dentro ? 'rgba(34,197,94,0.08)' : 'rgba(239,68,68,0.08)') + ';border:1px solid ' + (dentro ? 'rgba(34,197,94,0.25)' : 'rgba(239,68,68,0.25)') + ';border-radius:10px;padding:12px;margin-top:4px">';
+
+      // Label principal
+      h += '<div style="text-align:center;margin-bottom:10px">';
+      h += '<span style="font-size:20px">' + emoji + '</span> ';
+      h += '<strong style="color:' + labelCor + ';font-size:14px">' + label + '</strong>';
+      h += '</div>';
+
+      // Barra gráfica
+      h += '<div style="position:relative;height:32px;margin:8px 0 4px">';
+      // Fundo cinza (fora da faixa)
+      h += '<div style="position:absolute;top:10px;left:0;right:0;height:12px;background:rgba(239,68,68,0.15);border-radius:6px"></div>';
+      // Faixa aprovada (verde ou azul)
+      h += '<div style="position:absolute;top:10px;left:' + posMin + '%;width:' + (posMax - posMin) + '%;height:12px;background:' + (corFaixa === '#3b82f6' ? 'rgba(59,130,246,0.25)' : 'rgba(34,197,94,0.25)') + ';border-radius:6px"></div>';
+      // Zona central (mais intensa)
+      const posCentroL = posMin + (posMax - posMin) * 0.25;
+      const posCentroW = (posMax - posMin) * 0.5;
+      h += '<div style="position:absolute;top:10px;left:' + posCentroL + '%;width:' + posCentroW + '%;height:12px;background:' + (corFaixa === '#3b82f6' ? 'rgba(59,130,246,0.4)' : 'rgba(34,197,94,0.4)') + ';border-radius:4px"></div>';
+      // Linha central
+      h += '<div style="position:absolute;top:8px;left:' + posCentro + '%;width:2px;height:16px;background:' + corFaixa + ';opacity:0.5;transform:translateX(-1px)"></div>';
+      // Marcador do valor digitado
+      h += '<div style="position:absolute;top:3px;left:' + pos + '%;transform:translateX(-50%)">';
+      h += '<div style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid ' + labelCor + '"></div>';
+      h += '<div style="width:3px;height:16px;background:' + labelCor + ';margin:0 auto;border-radius:0 0 2px 2px"></div>';
+      h += '</div>';
+      h += '</div>';
+
+      // Labels min / centro / max
+      h += '<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);padding:0 ' + Math.max(0, posMin - 2) + '% 0 ' + Math.max(0, posMin - 2) + '%">';
+      h += '<span>' + min.toFixed(3) + '</span>';
+      h += '<span style="color:' + corFaixa + '">' + centro.toFixed(3) + '</span>';
+      h += '<span>' + max.toFixed(3) + '</span>';
+      h += '</div>';
+
+      // Info complementar
+      h += '<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px">';
+      h += '<span style="color:var(--text2)">Valor: <strong>' + val.toFixed(3) + ' mm</strong></span>';
+      if (dentro) {
+        h += '<span style="color:var(--text3)">Desvio do centro: <strong>' + distCentroLabel + ' mm</strong></span>';
+      } else {
+        h += '<span style="color:#ef4444">Desvio: <strong>' + diff + ' mm</strong></span>';
+      }
+      h += '</div>';
+
+      h += '</div>';
+      return h;
+    }
+
     // Listener verificação soma AZUL
     const inpAzul = document.getElementById('verificar-soma-input');
     if (inpAzul) {
@@ -2865,13 +3763,7 @@ function carregarMelhoresCasos(cod, plano) {
         const max = parseFloat(this.dataset.max);
         if (isNaN(val) || !this.value.trim()) { res.innerHTML = ''; return; }
         if (isNaN(min) || isNaN(max)) { res.innerHTML = '<span style="color:var(--text3);font-size:12px">Dados insuficientes</span>'; return; }
-        const dentro = val >= min && val <= max;
-        const diff = val < min ? (val - min).toFixed(3) : val > max ? '+' + (val - max).toFixed(3) : '0';
-        if (dentro) {
-          res.innerHTML = '<div style="background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);border-radius:8px;padding:10px;text-align:center"><span style="font-size:22px">✅</span><br><strong style="color:#22c55e;font-size:14px">DENTRO DA FAIXA AZUL</strong><br><span style="color:var(--text2);font-size:12px">' + val.toFixed(3) + ' mm está entre ' + min.toFixed(3) + ' e ' + max.toFixed(3) + '</span></div>';
-        } else {
-          res.innerHTML = '<div style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:10px;text-align:center"><span style="font-size:22px">❌</span><br><strong style="color:#ef4444;font-size:14px">FORA DA FAIXA AZUL</strong><br><span style="color:var(--text2);font-size:12px">' + val.toFixed(3) + ' mm — desvio: ' + diff + ' mm</span></div>';
-        }
+        res.innerHTML = renderBarraGrafica(val, min, max, '#3b82f6', 'Azul');
       });
     }
 
@@ -2885,13 +3777,7 @@ function carregarMelhoresCasos(cod, plano) {
         const max = parseFloat(this.dataset.max);
         if (isNaN(val) || !this.value.trim()) { res.innerHTML = ''; return; }
         if (isNaN(min) || isNaN(max)) { res.innerHTML = '<span style="color:var(--text3);font-size:12px">Dados insuficientes</span>'; return; }
-        const dentro = val >= min && val <= max;
-        const diff = val < min ? (val - min).toFixed(3) : val > max ? '+' + (val - max).toFixed(3) : '0';
-        if (dentro) {
-          res.innerHTML = '<div style="background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);border-radius:8px;padding:10px;text-align:center"><span style="font-size:22px">✅</span><br><strong style="color:#22c55e;font-size:14px">DENTRO DA FAIXA VERDE</strong><br><span style="color:var(--text2);font-size:12px">' + val.toFixed(3) + ' mm está entre ' + min.toFixed(3) + ' e ' + max.toFixed(3) + '</span></div>';
-        } else {
-          res.innerHTML = '<div style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:10px;text-align:center"><span style="font-size:22px">❌</span><br><strong style="color:#ef4444;font-size:14px">FORA DA FAIXA VERDE</strong><br><span style="color:var(--text2);font-size:12px">' + val.toFixed(3) + ' mm — desvio: ' + diff + ' mm</span></div>';
-        }
+        res.innerHTML = renderBarraGrafica(val, min, max, '#22c55e', 'Verde');
       });
     }
 
