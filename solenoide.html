@@ -291,8 +291,8 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 
   <div class="section-title">Identificação do Injetor</div>
   <div class="field">
-    <label>Código Bosch (ex: 0445117084)</label>
-    <input type="text" id="cod-bosch" placeholder="0445117084" maxlength="13">
+    <label>Código Bosch (ex: 0445110xxx)</label>
+    <input type="text" id="cod-bosch" placeholder="0445110xxx" maxlength="13">
   </div>
   <div class="row">
     <div class="field">
@@ -333,7 +333,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
   <div class="section-title">Identificação</div>
   <div class="field">
     <label>Código Bosch</label>
-    <input type="text" id="bancada-cod" placeholder="ex: 0445117084">
+    <input type="text" id="bancada-cod" placeholder="ex: 0445110xxx">
   </div>
   <button class="btn btn-secondary" onclick="gerarRelatorioTecnomotor()" style="width:100%;margin-bottom:16px;background:rgba(45,122,246,0.1);border:1px solid rgba(45,122,246,0.3);color:var(--accent);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">
     <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zM9.5 3A1.5 1.5 0 0 1 11 4.5h2v.5H9.5V3zM4.5 12.5a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1h-7zm0-2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1h-7zm0-2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1h-7zm0-2a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1h-4z"/></svg>
@@ -455,7 +455,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 <div class="panel" id="panel-calco">
   <div class="section-title">Buscar Injetor</div>
   <div class="search-box">
-    <input type="text" id="calco-busca" placeholder="Código Bosch (ex: 0445117084)" inputmode="numeric">
+    <input type="text" id="calco-busca" placeholder="Código Bosch (ex: 0445110xxx)" inputmode="numeric">
     <button class="btn btn-primary" id="btn-calcular">Calcular</button>
   </div>
 
@@ -479,7 +479,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
   <div class="section-title">Injetor</div>
   <div class="field">
     <label>Código Bosch</label>
-    <input type="text" id="reg-cod" placeholder="ex: 0445117084">
+    <input type="text" id="reg-cod" placeholder="ex: 0445110xxx">
   </div>
 
   <div class="section-title">Calços Iniciais</div>
@@ -596,7 +596,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 
   <div class="field">
     <label>Código Bosch do Injetor</label>
-    <input type="text" id="verif-busca" placeholder="ex: 0445117084" inputmode="text">
+    <input type="text" id="verif-busca" placeholder="ex: 0445110xxx" inputmode="text">
     <button class="btn btn-primary" onclick="buscarVerificacao()" style="width:100%;margin-top:8px">🔍 Buscar</button>
   </div>
 
@@ -621,7 +621,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
   <div class="field">
     <label>Código Bosch do Injetor</label>
     <div style="display:flex;gap:8px">
-      <input type="text" id="plano-busca" placeholder="ex: 0445117084" inputmode="text" style="flex:1">
+      <input type="text" id="plano-busca" placeholder="ex: 0445110xxx" inputmode="text" style="flex:1">
       <button class="btn btn-primary" onclick="buscarPlano()" style="width:auto;padding:10px 20px">🔍</button>
     </div>
   </div>
@@ -1995,7 +1995,7 @@ let micConfirmedText = '';
 let micLastFinal = '';
 let micLastFinalTime = 0;
 // Converter números por extenso em dígitos e resolver compostos do engine de voz
-// Ex: "0445 cento e dezessete 0 oitenta e 4" → "0445117084"
+// Ex: "0445 cento e dez 0 vinte e 1" → "0445110021"
 function converterNumerosVoz(txt) {
   if (!txt) return txt;
   // Dicionário completo — português por extenso → valor numérico
@@ -3026,19 +3026,7 @@ function compararCalcos() {
 async function carregarFaixasDB() {}
 
 // ======= PLANOS DE TESTE =======
-const PLANOS_TESTE = {
-  '0445117084': {
-    nome: '0445117084 — VW Amarok 3.0 V6',
-    unidade: 'mm³/inj',
-    passos: [
-      { nome: 'Plena Carga (PC)', verdMin: 40.8, azulMin: 43.6, azulMax: 47.6, verdMax: 50.4 },
-      { nome: 'Retorno (Ret)',     verdMin: 4.5,  azulMin: 9.1,  azulMax: 15.4, verdMax: 20.0 },
-      { nome: 'Pré-injeção (Pré)', verdMin: 0.3,  azulMin: 1.0,  azulMax: 2.0,  verdMax: 2.7 },
-      { nome: 'Marcha Lenta (ML)', verdMin: 2.5,  azulMin: 4.0,  azulMax: 6.0,  verdMax: 7.5 },
-      { nome: 'Carga Parcial (CP)',verdMin: 14.2, azulMin: 16.6, azulMax: 19.8, verdMax: 22.2 }
-    ]
-  }
-};
+const PLANOS_TESTE = {};
 
 function getPlanoFromDB() {
   // Try loading from artifact db if available
