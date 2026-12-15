@@ -2161,67 +2161,85 @@ async function confirmarPreenchimentoBancada(btn) {
   const dados = banner._dadosBancada;
   if (!dados) return;
 
-  // Calcular próximo número de teste
-  let maxNum = 0;
-  try {
-    const arrLocal = getTestesStorage();
-    maxNum = arrLocal.reduce((mx, x) => Math.max(mx, parseInt(x.numTeste || '0') || 0), 0);
-    const dbAll = await dbLoadTestes();
-    const dbMax = dbAll.reduce((mx, x) => Math.max(mx, parseInt(x.numTeste || '0') || 0), 0);
-    if (dbMax > maxNum) maxNum = dbMax;
-  } catch(e) {}
-  const proximoNum = maxNum + 1;
-
-  // Mapear campos JSON → IDs do formulário
-  const mapa = {
-    'cod': 'bancada-cod',
-    'bancada': 'bancada-nome',
-    'capacitancia': 'capacitancia',
-    'resistencia': 'resistencia',
-    'amperagem': 'amperagem-carga',
-    'capDesmontado': 'cap-desmontado',
-    'ahGap': 'ah-gap',
-    'mola': 'mola',
-    'profBico': 'prof-bico',
-    'calcoML': 'arruela',
-    'fluxoPonteira': 'fluxo-ponteira',
-    'calcoTucho': 'calco-tucho',
-    'pcVazao': 'pc-vazao',
-    'pcTempo': 'pc-tempo',
-    'retVazao': 'ret-vazao',
-    'preVazao': 'pre-vazao',
-    'preTempo': 'pre-tempo',
-    'mlVazao': 'ml-vazao',
-    'mlTempo': 'ml-tempo',
-    'cpVazao': 'cp-vazao',
-    'cpTempo': 'cp-tempo',
-    'codificacao': 'codificacao'
+  // Montar objeto do teste diretamente dos dados extraídos da foto
+  const testeData = {
+    cod: dados.cod || '',
+    bancada: dados.bancada || '',
+    capacitancia: dados.capacitancia || '',
+    resistencia: dados.resistencia || '',
+    amperagem: dados.amperagem || '',
+    capDesmontado: dados.capDesmontado || '',
+    ahGap: dados.ahGap || '',
+    mola: dados.mola || '',
+    profBico: dados.profBico || '',
+    calcoML: dados.calcoML || '',
+    fluxoPonteira: dados.fluxoPonteira || '',
+    calcoTucho: dados.calcoTucho || '',
+    pcVazao: dados.pcVazao || '',
+    pcTempo: dados.pcTempo || '',
+    retVazao: dados.retVazao || '',
+    preVazao: dados.preVazao || '',
+    preTempo: dados.preTempo || '',
+    mlVazao: dados.mlVazao || '',
+    mlTempo: dados.mlTempo || '',
+    cpVazao: dados.cpVazao || '',
+    cpTempo: dados.cpTempo || '',
+    codificacao: dados.codificacao || '',
+    hora: new Date().toLocaleString('pt-BR')
   };
 
-  // Preencher cada campo
-  let preenchidos = 0;
-  for (const [jsonKey, formId] of Object.entries(mapa)) {
-    const val = dados[jsonKey];
-    if (val) {
-      const el = document.getElementById(formId);
-      if (el) { el.value = val; preenchidos++; }
-    }
-  }
+  if (!testeData.cod) { showToast('Código Bosch não identificado na foto'); return; }
 
-  // Mudar para aba Teste de Bancada
+  // Salvar diretamente no storage + db (gera numTeste automaticamente)
+  await salvarTesteStorage(testeData);
+
+  // Adicionar card na lista
+  adicionarCardTeste(testeData);
+
+  // Enviar para Google Sheets via sendPrompt
+  let msg = `TESTE DE BANCADA PIEZO:\nCódigo Bosch: ${testeData.cod}\n`;
+  if (testeData.bancada) msg += `Bancada: ${testeData.bancada}\n`;
+  const camposTxt = [
+    ['capacitancia','Capacitância','μF'],['capDesmontado','Cap. Desmontado','μF'],
+    ['resistencia','Resistência','kΩ'],['amperagem','Amperagem c/ Carga','mA'],
+    ['ahGap','AH/Gap',''],['mola','Mola','mm'],['profBico','Profundidade Bico','mm'],
+    ['calcoML','Calço M. Lenta','mm'],['fluxoPonteira','Fluxo Ponteira @4bar','ml/min'],
+    ['calcoTucho','Calço do Tucho','mm']
+  ];
+  camposTxt.forEach(([k, label, unit]) => {
+    if (testeData[k]) msg += `${label}: ${testeData[k]}${unit ? ' ' + unit : ''}\n`;
+  });
+  const testesTxt = [
+    ['PLENA CARGA',[['pcVazao','Vazão','mm³/inj'],['pcTempo','Tempo Resposta','μs']]],
+    ['RETORNO',[['retVazao','Vazão','ml/min']]],
+    ['PRÉ-INJEÇÃO',[['preVazao','Vazão','mm³/inj'],['preTempo','Tempo Resposta','μs']]],
+    ['MARCHA LENTA',[['mlVazao','Vazão','mm³/inj'],['mlTempo','Tempo Resposta','μs']]],
+    ['CARGA PARCIAL',[['cpVazao','Vazão','mm³/inj'],['cpTempo','Tempo Resposta','μs']]]
+  ];
+  testesTxt.forEach(([nome, fields]) => {
+    const vals = fields.map(([k,l,u]) => [l, testeData[k], u]).filter(([_,v]) => v);
+    if (vals.length) { msg += `--- ${nome} ---\n`; vals.forEach(([l,v,u]) => msg += `  ${l}: ${v} ${u}\n`); }
+  });
+  if (testeData.codificacao) msg += `Codificação: ${testeData.codificacao}\n`;
+  if (typeof sendPrompt === 'function') sendPrompt(msg);
+
+  // Mudar para aba Teste de Bancada para ver o card salvo
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(s => s.classList.remove('active'));
   const tabBancada = document.querySelector('.tab[onclick*="bancada"]');
   if (tabBancada) tabBancada.classList.add('active');
   const secBancada = document.getElementById('bancada');
   if (secBancada) secBancada.classList.add('active');
 
-  // Scroll pro topo do formulário
-  if (secBancada) secBancada.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Scroll para o card recém-adicionado
+  const listaTestes = document.getElementById('lista-testes');
+  if (listaTestes && listaTestes.lastElementChild) {
+    listaTestes.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
 
-  banner.innerHTML = '<div class="bfb-title" style="color:var(--success)">✓ Teste #' + proximoNum + ' — ' + preenchidos + ' campos preenchidos<br><span style="font-size:12px;color:var(--text2);font-weight:400">Revise os dados no formulário e clique <strong>Salvar Teste</strong></span></div>';
-  setTimeout(() => banner.remove(), 6000);
-  showToast('Teste #' + proximoNum + ' — ' + preenchidos + ' campos preenchidos!');
+  banner.innerHTML = '<div class="bfb-title" style="color:var(--success)">✓ Teste #' + testeData.numTeste + ' salvo com sucesso!<br><span style="font-size:12px;color:var(--text2);font-weight:400">Dados gravados no sistema</span></div>';
+  setTimeout(() => banner.remove(), 5000);
+  showToast('✓ Teste #' + testeData.numTeste + ' salvo!');
 }
 
 // === VOZ (Dictation Capability) ===
