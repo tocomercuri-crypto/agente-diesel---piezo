@@ -24,7 +24,9 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 .header-icon svg{width:24px;height:24px;fill:white}
 .header h1{font-size:16px;font-weight:700;letter-spacing:0.3px}
 .header p{font-size:11px;color:var(--text2);margin-top:2px;letter-spacing:0.5px;text-transform:uppercase}
-.switch-btn{margin-left:auto;display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1a3a6e,#263354);border:1px solid var(--border);color:var(--text);font-size:11px;font-weight:600;padding:6px 12px;border-radius:20px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:all .2s;letter-spacing:0.3px}
+.agent-switcher{display:flex;gap:6px;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.agent-switcher::-webkit-scrollbar{display:none}
+.switch-btn{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1a3a6e,#263354);border:1px solid var(--border);color:var(--text);font-size:11px;font-weight:600;padding:6px 12px;border-radius:20px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:all .2s;letter-spacing:0.3px;flex-shrink:0}
 .switch-btn:hover{background:linear-gradient(135deg,#2d7af6,#1a3a6e);border-color:var(--accent)}
 .switch-btn svg{width:14px;height:14px;fill:currentColor;flex-shrink:0}
 .viewer-badge{display:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:0.5px;text-transform:uppercase;margin-left:auto;white-space:nowrap;animation:pulse-badge 2s ease-in-out infinite}
@@ -247,19 +249,22 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
     <h1>Agente Diesel — Piezo CRI3</h1>
     <p>Injetores Piezoelétricos Bosch Common Rail</p>
   </div>
+  <span class="viewer-badge" id="viewer-badge">👁 Visualização</span>
+</div>
+
+<div class="agent-switcher">
   <a class="switch-btn" href="https://claude.ai/artifact/S8CSP6jxbNwz4LQ6TekdN7" target="_blank">
     <svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg>
     Bosch CRI1/CRI2
   </a>
-  <a class="switch-btn" href="https://claude.ai/artifact/UiYYvioh69CLruc6vaxu4U" target="_blank" style="margin-left:4px">
+  <a class="switch-btn" href="https://claude.ai/artifact/UiYYvioh69CLruc6vaxu4U" target="_blank">
     <svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg>
     Delphi
   </a>
-  <a class="switch-btn" href="https://claude.ai/artifact/UcxronZsT9Mf5H7d1fbjVY" target="_blank" style="margin-left:4px">
+  <a class="switch-btn" href="https://claude.ai/artifact/UcxronZsT9Mf5H7d1fbjVY" target="_blank">
     <svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg>
     Continental
   </a>
-  <span class="viewer-badge" id="viewer-badge">👁 Visualização</span>
 </div>
 
 <div class="tabs">
