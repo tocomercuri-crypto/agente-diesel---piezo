@@ -310,8 +310,14 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
       <input type="text" id="ponteira" placeholder="ex: DLLA150P2439">
     </div>
     <div class="field">
-      <label>Arruela de Assento (nº)</label>
+      <label>Arruela de Assento</label>
       <input type="text" id="disco-ponteira" placeholder="ex: 4">
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>Válvula</label>
+      <input type="text" id="valvula" placeholder="ex: F00RJ02056">
     </div>
   </div>
 
@@ -673,7 +679,7 @@ function showStatus(id, type, msg) {
 function getVal(id) { return document.getElementById(id).value.trim(); }
 
 function limparCadastro() {
-  ['cod-bosch','veiculo','motor','ponteira','disco-ponteira'].forEach(id => document.getElementById(id).value = '');
+  ['cod-bosch','veiculo','motor','ponteira','disco-ponteira','valvula'].forEach(id => document.getElementById(id).value = '');
   showToast('Formulário limpo');
 }
 
@@ -703,6 +709,8 @@ function cadastrar() {
   if (ponteira) msg += `Ponteira: ${ponteira}\n`;
   const discoPonteira = getVal('disco-ponteira');
   if (discoPonteira) msg += `Arruela de Assento: ${discoPonteira}\n`;
+  const valvula = getVal('valvula');
+  if (valvula) msg += `Válvula: ${valvula}\n`;
 
   if (typeof sendPrompt === 'function') {
     sendPrompt(msg);
@@ -716,10 +724,11 @@ function cadastrar() {
   // Adicionar card na lista de cadastrados
   const ponteiraCad = getVal('ponteira');
   const discoCad = getVal('disco-ponteira');
-  adicionarCardCadastro(cod, veiculo, motor, null, true, ponteiraCad, discoCad);
+  const valvulaCad = getVal('valvula');
+  adicionarCardCadastro(cod, veiculo, motor, null, true, ponteiraCad, discoCad, valvulaCad);
 
   // Limpar campos após cadastro
-  ['cod-bosch','veiculo','motor','ponteira','disco-ponteira'].forEach(id => document.getElementById(id).value = '');
+  ['cod-bosch','veiculo','motor','ponteira','disco-ponteira','valvula'].forEach(id => document.getElementById(id).value = '');
 }
 
 // --- Persistência via Artifact DB (cross-device) + localStorage (fallback) ---
@@ -854,7 +863,7 @@ async function dbLoadTestes() {
   } catch(e) { return []; }
 }
 
-function adicionarCardCadastro(cod, veiculo, motor, hora, salvar, ponteira, disco) {
+function adicionarCardCadastro(cod, veiculo, motor, hora, salvar, ponteira, disco, valvula) {
   if (!hora) {
     const agora = new Date();
     hora = agora.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}) + ' - ' + agora.toLocaleDateString('pt-BR');
@@ -862,7 +871,7 @@ function adicionarCardCadastro(cod, veiculo, motor, hora, salvar, ponteira, disc
   const cardId = 'card-' + Date.now() + Math.random().toString(36).slice(2,6);
 
   if (salvar !== false) {
-    const obj = {cod, veiculo, motor, ponteira, disco, hora};
+    const obj = {cod, veiculo, motor, ponteira, disco, valvula, hora};
     const cadastros = getCadastros();
     cadastros.unshift(obj);
     saveCadastros(cadastros);
@@ -879,6 +888,7 @@ function adicionarCardCadastro(cod, veiculo, motor, hora, salvar, ponteira, disc
   card.setAttribute('data-motor', motor || '');
   card.setAttribute('data-ponteira', ponteira || '');
   card.setAttribute('data-disco', disco || '');
+  card.setAttribute('data-valvula', valvula || '');
   card.innerHTML = `
     <div class="card-header">
       <span class="card-title">${cod}</span>
@@ -888,7 +898,8 @@ function adicionarCardCadastro(cod, veiculo, motor, hora, salvar, ponteira, disc
       ${veiculo ? '<span>🚗 ' + veiculo + '</span>' : ''}
       ${motor ? '<span>⚙️ ' + motor + '</span>' : ''}
       ${ponteira ? '<span>🔩 ' + ponteira + '</span>' : ''}
-      ${disco ? '<span>💿 Disco: ' + disco + '</span>' : ''}
+      ${disco ? '<span>💿 ' + disco + '</span>' : ''}
+      ${valvula ? '<span>🔧 ' + valvula + '</span>' : ''}
       <span style="margin-left:auto;color:var(--text3)">🕒 ${hora}</span>
     </div>
     <div style="display:flex;gap:8px;justify-content:flex-end">
@@ -910,11 +921,13 @@ function editarCadastro(cardId) {
   const motor = card.getAttribute('data-motor');
   const ponteira = card.getAttribute('data-ponteira');
   const disco = card.getAttribute('data-disco');
+  const valvula = card.getAttribute('data-valvula');
   document.getElementById('cod-bosch').value = cod;
   document.getElementById('veiculo').value = veiculo;
   document.getElementById('motor').value = motor;
   document.getElementById('ponteira').value = ponteira;
   document.getElementById('disco-ponteira').value = disco;
+  document.getElementById('valvula').value = valvula || '';
   // Remover do storage e db
   const cadastros = getCadastros().filter(c => c.cod !== cod);
   saveCadastros(cadastros);
@@ -962,7 +975,7 @@ async function sincronizarCompleto(tipo) {
         saveCadastros(locais);
         // Re-renderiza com todos os dados
         document.getElementById('lista-cadastrados').innerHTML = '';
-        locais.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco));
+        locais.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco, c.valvula));
       }
     } else if (tipo === 'testes') {
       const locais = getTestesStorage();
@@ -998,7 +1011,7 @@ async function carregarCadastros() {
   // 1. Tenta localStorage
   const cadastros = getCadastros();
   if (cadastros.length > 0) {
-    cadastros.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco));
+    cadastros.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco, c.valvula));
     // Sincronização bidirecional: localStorage ↔ Artifact DB
     sincronizarCompleto('cadastros');
     return;
@@ -1007,13 +1020,13 @@ async function carregarCadastros() {
   const dbCadastros = await dbLoadCadastros();
   if (dbCadastros.length > 0) {
     saveCadastros(dbCadastros); // sincroniza db → localStorage
-    dbCadastros.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco));
+    dbCadastros.reverse().forEach(c => adicionarCardCadastro(c.cod, c.veiculo, c.motor, c.hora, false, c.ponteira, c.disco, c.valvula));
     return;
   }
   // 3. Fallback: pede ao Claude via Google Sheets
   if (typeof sendPrompt === 'function') {
     document.getElementById('lista-cadastrados').innerHTML = '<p style="color:var(--accent);text-align:center;padding:16px;font-size:13px">🔍 Buscando cadastros no banco de dados...</p>';
-    sendPrompt('CARREGAR CADASTROS SOLENOIDE — BUSCAR NO GOOGLE SHEETS\nBuscar todos os injetores cadastrados na aba "Cadastro Injetores" da planilha e listar: Código Bosch, Tipo CRI1/CRI2, Veículo, Motor, Código OEM, Ponteira, Arruela de Assento, Data Cadastro.');
+    sendPrompt('CARREGAR CADASTROS SOLENOIDE — BUSCAR NO GOOGLE SHEETS\nBuscar todos os injetores cadastrados na aba "Cadastro Injetores" da planilha e listar: Código Bosch, Tipo CRI1/CRI2, Veículo, Motor, Código OEM, Ponteira, Arruela de Assento, Válvula, Data Cadastro.');
   }
 }
 // carregarCadastros() é chamado por initDB() após inicializar o db
