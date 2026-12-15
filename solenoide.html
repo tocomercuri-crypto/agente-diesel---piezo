@@ -2389,6 +2389,15 @@ async function enviarChat() {
       typingBubble.querySelector('.chat-bubble-content').innerHTML = resposta.replace(/\n/g, '<br>');
     }
 
+    // Adicionar botão de guardar aprendizado na resposta final
+    if (!typingBubble.querySelector('.chat-save-btn')) {
+      var saveBtn = document.createElement('button');
+      saveBtn.className = 'chat-save-btn';
+      saveBtn.innerHTML = '💾';
+      saveBtn.title = 'Guardar aprendizado';
+      saveBtn.onclick = function() { salvarAprendizado(saveBtn); };
+      typingBubble.appendChild(saveBtn);
+    }
     // Adicionar botão de compartilhar na resposta final
     if (!typingBubble.querySelector('.chat-share-btn')) {
       var shareBtn = document.createElement('button');
