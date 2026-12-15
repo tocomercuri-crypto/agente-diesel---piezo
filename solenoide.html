@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agente Diesel — Injetores Solenoide Bosch CRI1/CRI2</title>
+<title>Agente Diesel — Bicos Injetores Bosch CRI1/CRI2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -244,8 +244,8 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
     <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
   </div>
   <div>
-    <h1>Agente Diesel — Solenoide CRI1/CRI2</h1>
-    <p>Injetores Solenoide Bosch Common Rail</p>
+    <h1>Agente Diesel — Bosch CRI1/CRI2</h1>
+    <p>Bicos Injetores Bosch Common Rail</p>
   </div>
   <a class="switch-btn" href="https://claude.ai/artifact/9VseQ2RPq6RGFhGxq65785" target="_blank">
     <svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg>
@@ -268,7 +268,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 <div class="panel active" id="panel-chat">
   <div id="chat-messages" class="chat-messages">
     <div class="chat-bubble assistant">
-      <div class="chat-bubble-content">Olá! Sou o <strong>Agente Diesel</strong>, especialista em injetores Solenoide Bosch CRI1/CRI2. Pergunte sobre regulagem, calços, codificação, diagnóstico — estou aqui para ajudar.</div>
+      <div class="chat-bubble-content">Olá! Sou o <strong>Agente Diesel</strong>, especialista em bicos injetores Bosch CRI1/CRI2. Pergunte sobre regulagem, calços, codificação, diagnóstico — estou aqui para ajudar.</div>
     </div>
   </div>
   <div class="chat-photo-preview" id="chat-photo-preview">
@@ -1986,7 +1986,7 @@ function compartilharResposta(btn) {
   var bubble = btn.closest('.chat-bubble');
   var conteudo = bubble.querySelector('.chat-bubble-content');
   var texto = conteudo.innerText || conteudo.textContent;
-  var textoCompartilhar = '📋 Agente Diesel — Solenoide CRI1/CRI2\n\n' + texto;
+  var textoCompartilhar = '📋 Agente Diesel — Bosch CRI1/CRI2\n\n' + texto;
   // Usar capability downloads para gerar arquivo .txt compartilhável
   try {
     var dl = claude.use('downloads');
