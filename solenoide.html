@@ -109,6 +109,11 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 .chat-bubble-content code{background:rgba(255,255,255,0.1);padding:1px 5px;border-radius:4px;font-size:13px;font-family:monospace}
 .chat-bubble.typing{color:var(--text2);font-style:italic}
 .chat-bubble.assistant{position:relative}
+.chat-save-btn{position:absolute;bottom:4px;right:32px;background:none;border:none;color:var(--text2);cursor:pointer;padding:4px 6px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .2s}
+.chat-bubble.assistant:hover .chat-save-btn,.chat-bubble.assistant:focus-within .chat-save-btn{opacity:1}
+@media(max-width:600px){.chat-save-btn{opacity:.6}}
+.chat-save-btn:hover{background:var(--accent-dim);color:var(--accent)}
+.chat-save-btn.saved{color:var(--success);opacity:1}
 .chat-share-btn{position:absolute;bottom:4px;right:4px;background:none;border:none;color:var(--text2);cursor:pointer;padding:4px 6px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .2s}
 .chat-bubble.assistant:hover .chat-share-btn,.chat-bubble.assistant:focus-within .chat-share-btn{opacity:1}
 @media(max-width:600px){.chat-share-btn{opacity:.6}}
@@ -1961,6 +1966,7 @@ function adicionarBubble(tipo, texto) {
   bubble.className = 'chat-bubble ' + tipo;
   var html = '<div class="chat-bubble-content">' + texto.replace(/\n/g, '<br>') + '</div>';
   if (tipo === 'assistant') {
+    html += '<button class="chat-save-btn" onclick="salvarAprendizado(this)" title="Guardar aprendizado">💾</button>';
     html += '<button class="chat-share-btn" onclick="compartilharResposta(this)" title="Compartilhar">&#x1F4E4;</button>';
   }
   bubble.innerHTML = html;
@@ -2000,6 +2006,52 @@ function compartilharResposta(btn) {
     // Último fallback — mostrar texto para copiar manualmente
     prompt('Copie o texto abaixo:', textoCompartilhar);
   }
+}
+
+// === MEMÓRIA DO CHAT (Aprendizados persistentes) ===
+async function salvarAprendizado(btn) {
+  if (!artDB) { showToast('Banco de dados não disponível'); return; }
+  const bubble = btn.closest('.chat-bubble');
+  const conteudo = bubble.querySelector('.chat-bubble-content');
+  const textoResposta = conteudo.innerText || conteudo.textContent;
+
+  // Pegar a pergunta do usuário (bubble anterior)
+  let textoUsuario = '';
+  let prev = bubble.previousElementSibling;
+  while (prev) {
+    if (prev.classList.contains('user')) {
+      textoUsuario = (prev.querySelector('.chat-bubble-content')?.innerText || '').trim();
+      break;
+    }
+    prev = prev.previousElementSibling;
+  }
+
+  const id = 'apr_' + Date.now();
+  const doc = {
+    id: id,
+    pergunta: textoUsuario,
+    resposta: textoResposta.substring(0, 2000),
+    data: new Date().toLocaleString('pt-BR'),
+    timestamp: Date.now()
+  };
+
+  try {
+    await artDB.collection("aprendizados").doc(id).set(doc);
+    btn.innerHTML = '✅';
+    btn.classList.add('saved');
+    btn.disabled = true;
+    showToast('Aprendizado salvo na memória!');
+  } catch(e) {
+    showToast('Erro ao salvar aprendizado');
+  }
+}
+
+async function carregarAprendizados() {
+  if (!artDB) return [];
+  try {
+    const snap = await artDB.collection("aprendizados").get();
+    return snap.docs.filter(d => d.exists).map(d => d.data());
+  } catch(e) { return []; }
 }
 
 // === VOZ (Dictation Capability) ===
@@ -2268,6 +2320,18 @@ async function enviarChat() {
         prompt += '\n';
       }
     } catch(e) {}
+  }
+
+  // Buscar aprendizados salvos (memória permanente do chat)
+  const aprendizados = await carregarAprendizados();
+  if (aprendizados.length > 0) {
+    prompt += 'MEMÓRIA DE APRENDIZADOS (lições aprendidas em conversas anteriores — USE para melhorar suas respostas):\n';
+    const sorted = aprendizados.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 20);
+    for (const ap of sorted) {
+      prompt += `\n[${ap.data}] Técnico perguntou: ${ap.pergunta}\n`;
+      prompt += `Resposta que funcionou: ${ap.resposta.substring(0, 500)}\n`;
+    }
+    prompt += '\n';
   }
 
   prompt += 'HISTÓRICO DA CONVERSA:\n';
