@@ -1023,7 +1023,8 @@ async function sincronizarCompleto(tipo) {
       if (changed) {
         salvarTestesStorage(locais);
         document.getElementById('lista-testes').innerHTML = '';
-        locais.reverse().forEach(t => adicionarCardTeste(t, false));
+        locais.sort((a, b) => (parseInt(a.numTeste || '0') || 0) - (parseInt(b.numTeste || '0') || 0));
+        locais.forEach(t => adicionarCardTeste(t, false));
       }
     }
   } catch(e) {}
@@ -1266,7 +1267,8 @@ async function carregarTestes() {
   // 1. Tenta localStorage
   const testes = getTestesStorage();
   if (testes.length > 0) {
-    testes.reverse().forEach(t => adicionarCardTeste(t, false));
+    testes.sort((a, b) => (parseInt(a.numTeste || '0') || 0) - (parseInt(b.numTeste || '0') || 0));
+    testes.forEach(t => adicionarCardTeste(t, false));
     // Sincronização bidirecional: localStorage ↔ Artifact DB
     sincronizarCompleto('testes');
     return;
@@ -1275,7 +1277,8 @@ async function carregarTestes() {
   const dbTestes = await dbLoadTestes();
   if (dbTestes.length > 0) {
     salvarTestesStorage(dbTestes); // sincroniza db → localStorage
-    dbTestes.reverse().forEach(t => adicionarCardTeste(t, false));
+    dbTestes.sort((a, b) => (parseInt(a.numTeste || '0') || 0) - (parseInt(b.numTeste || '0') || 0));
+    dbTestes.forEach(t => adicionarCardTeste(t, false));
     return;
   }
   // 3. Fallback: pede ao Claude via Google Sheets
