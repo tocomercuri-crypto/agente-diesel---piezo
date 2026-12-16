@@ -135,6 +135,31 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 .chat-photo-preview .photo-remove{position:absolute;top:4px;right:4px;width:24px;height:24px;background:rgba(0,0,0,0.7);border:none;border-radius:50%;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
 .chat-photo-preview .photo-remove:hover{background:var(--danger)}
 
+.bancada-fill-banner{background:linear-gradient(135deg,#0a2e1a,#0c1220);border:1px solid var(--accent);border-radius:var(--radius);padding:14px;margin-top:10px;animation:fadeInBanner .3s ease}
+@keyframes fadeInBanner{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.bancada-fill-banner .bfb-title{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.bancada-fill-banner .bfb-fields{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12px;color:var(--text2);margin-bottom:10px}
+.bancada-fill-banner .bfb-fields .bfb-val{color:var(--text);font-weight:600}
+.bancada-fill-banner .bfb-actions{display:flex;gap:8px}
+.bancada-fill-banner .bfb-btn{flex:1;padding:10px;border-radius:var(--radius);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.bancada-fill-banner .bfb-btn-ok{background:var(--success);color:#000}
+.bancada-fill-banner .bfb-btn-ok:hover{filter:brightness(1.1)}
+.bancada-fill-banner .bfb-btn-cancel{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.bancada-fill-banner .bfb-btn-cancel:hover{border-color:var(--danger);color:var(--danger)}
+
+/* SENHA */
+.senha-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:center;justify-content:center;animation:fadeInBanner .2s ease}
+.senha-modal{background:var(--surface);border:1px solid var(--accent);border-radius:16px;padding:28px 24px;width:90%;max-width:340px;text-align:center}
+.senha-modal h3{margin:0 0 8px;color:var(--accent);font-size:1.2rem}
+.senha-modal p{margin:0 0 16px;color:var(--text-dim);font-size:.9rem}
+.senha-modal input{width:100%;padding:14px;font-size:1.3rem;text-align:center;letter-spacing:6px;border:2px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);outline:none;box-sizing:border-box}
+.senha-modal input:focus{border-color:var(--accent)}
+.senha-erro{color:var(--danger,#f44);font-size:.85rem;margin-top:8px;display:none}
+.senha-btns{display:flex;gap:10px;margin-top:16px}
+.senha-btns button{flex:1;padding:12px;border-radius:10px;font-weight:600;font-size:1rem;cursor:pointer;border:none}
+.senha-btns .btn-cancel{background:var(--surface-alt,#333);color:var(--text)}
+.senha-btns .btn-ok{background:var(--accent);color:#fff}
+
 /* CONSULTA */
 .search-box{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .search-box input{flex:1;min-width:0;font-size:20px;padding:14px 16px;letter-spacing:1.5px;font-weight:600}
@@ -696,6 +721,51 @@ function showStatus(id, type, msg) {
 
 function getVal(id) { return document.getElementById(id).value.trim(); }
 
+const SENHA_MESTRE = '20402040';
+const SENHA_GRAVACAO = '29032008';
+let senhaLiberada = false;
+
+function pedirSenha() {
+  return new Promise((resolve) => {
+    if (senhaLiberada) { resolve(true); return; }
+    const overlay = document.createElement('div');
+    overlay.className = 'senha-overlay';
+    overlay.innerHTML = `
+      <div class="senha-modal">
+        <h3>🔐 Senha Necessária</h3>
+        <p>Digite a senha para gravar dados no sistema</p>
+        <input type="password" id="senha-input" inputmode="numeric" placeholder="••••••••" maxlength="20" autocomplete="off">
+        <div class="senha-erro" id="senha-erro">Senha incorreta</div>
+        <div class="senha-btns">
+          <button class="btn-cancel" id="senha-cancelar">Cancelar</button>
+          <button class="btn-ok" id="senha-confirmar">Confirmar</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const inp = overlay.querySelector('#senha-input');
+    const erro = overlay.querySelector('#senha-erro');
+    setTimeout(() => inp.focus(), 100);
+    function verificar() {
+      if (inp.value === SENHA_MESTRE) {
+        senhaLiberada = true;
+        overlay.remove();
+        resolve(true);
+      } else if (inp.value === SENHA_GRAVACAO) {
+        overlay.remove();
+        resolve(true);
+      } else {
+        erro.style.display = 'block';
+        inp.value = '';
+        inp.focus();
+      }
+    }
+    overlay.querySelector('#senha-confirmar').onclick = verificar;
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') verificar(); });
+    overlay.querySelector('#senha-cancelar').onclick = () => { overlay.remove(); resolve(false); };
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) { overlay.remove(); resolve(false); } });
+  });
+}
+
 function limparCadastro() {
   ['cod-bosch','veiculo','motor','ponteira','disco-ponteira','valvula'].forEach(id => document.getElementById(id).value = '');
   showToast('Formulário limpo');
@@ -709,8 +779,9 @@ function limparBancada() {
   showToast('Formulário limpo');
 }
 
-function cadastrar() {
+async function cadastrar() {
   if (!isOwner) { showStatus('status-cadastro', 'error', 'Modo visualização — sem permissão para cadastrar'); return; }
+  if (!(await pedirSenha())) return;
   const cod = getVal('cod-bosch');
   if (!cod) {
     showStatus('status-cadastro', 'error', 'Preencha o Código Bosch');
@@ -1019,7 +1090,8 @@ async function sincronizarCompleto(tipo) {
       if (changed) {
         salvarTestesStorage(locais);
         document.getElementById('lista-testes').innerHTML = '';
-        locais.reverse().forEach(t => adicionarCardTeste(t, false));
+        locais.sort((a, b) => (parseInt(a.numTeste || '0') || 0) - (parseInt(b.numTeste || '0') || 0));
+        locais.forEach(t => adicionarCardTeste(t, false));
       }
     }
   } catch(e) {}
@@ -1051,6 +1123,7 @@ async function carregarCadastros() {
 
 async function salvarBancada() {
   if (!isOwner) { showStatus('status-bancada', 'error', 'Modo visualização — sem permissão para salvar'); return; }
+  if (!(await pedirSenha())) return;
   const cod = getVal('bancada-cod');
   if (!cod) {
     showStatus('status-bancada', 'error', 'Preencha o Código Bosch do injetor');
@@ -1258,7 +1331,8 @@ async function carregarTestes() {
   // 1. Tenta localStorage
   const testes = getTestesStorage();
   if (testes.length > 0) {
-    testes.reverse().forEach(t => adicionarCardTeste(t, false));
+    testes.sort((a, b) => (parseInt(a.numTeste || '0') || 0) - (parseInt(b.numTeste || '0') || 0));
+    testes.forEach(t => adicionarCardTeste(t, false));
     // Sincronização bidirecional: localStorage ↔ Artifact DB
     sincronizarCompleto('testes');
     return;
@@ -1267,7 +1341,8 @@ async function carregarTestes() {
   const dbTestes = await dbLoadTestes();
   if (dbTestes.length > 0) {
     salvarTestesStorage(dbTestes); // sincroniza db → localStorage
-    dbTestes.reverse().forEach(t => adicionarCardTeste(t, false));
+    dbTestes.sort((a, b) => (parseInt(a.numTeste || '0') || 0) - (parseInt(b.numTeste || '0') || 0));
+    dbTestes.forEach(t => adicionarCardTeste(t, false));
     return;
   }
   // 3. Fallback: pede ao Claude via Google Sheets
@@ -1955,6 +2030,26 @@ MEMÓRIA PERMANENTE:
 - Se o técnico disser que uma resposta sua estava certa ou errada, leve isso em conta. Ele pode salvar a correção com 💾.
 - Quando o técnico enviar uma foto de bancada, use os aprendizados salvos para interpretar melhor os valores.
 
+FOTO DE BANCADA — DOIS FLUXOS:
+Quando o técnico enviar uma foto, existem DOIS fluxos possíveis:
+
+1) GRAVAR/CADASTRAR — Se o técnico pedir para "gravar", "cadastrar", "registrar", "salvar no teste de bancada", "colocar nos testes", "preencher o teste" ou qualquer variação de pedido para salvar os dados da foto no sistema:
+   - Extraia TODOS os valores visíveis na foto da tela da bancada
+   - No FINAL da sua resposta, adicione um bloco JSON entre as tags <<<DADOS_BANCADA>>> e <<<FIM_DADOS_BANCADA>>>
+   - O JSON deve ter EXATAMENTE estes campos (use string vazia "" se não conseguir ler o valor):
+   {"cod":"","bancada":"","resistenciaBobina":"","indutancia":"","amperagem":"","ahGap":"","mola":"","profBico":"","calcoML":"","fluxoPonteira":"","calcoTucho":"","pcVazao":"","pcTempo":"","retVazao":"","preVazao":"","preTempo":"","mlVazao":"","mlTempo":"","cpVazao":"","cpTempo":"","codificacao":""}
+   - Use vírgula como separador decimal (ex: "23,5" não "23.5")
+   - Antes do JSON, descreva brevemente os valores que conseguiu ler da foto
+   - Se não conseguir ler algum valor, diga qual e deixe o campo vazio
+
+2) AVALIAR/ANALISAR — Se o técnico pedir para "avaliar", "analisar", "verificar", "comparar", "dar uma posição", "o que você acha" ou simplesmente enviar a foto sem pedir para gravar:
+   - Analise a foto normalmente
+   - Compare com os testes já cadastrados no sistema
+   - Dê sua posição técnica sobre os valores
+   - NÃO inclua o bloco <<<DADOS_BANCADA>>>
+
+Se a mensagem não for clara sobre qual fluxo, pergunte: "Quer que eu grave esses dados no teste de bancada ou só analise?"
+
 Responda em português do Brasil. Seja prático e útil como um colega de bancada experiente.`;
 
 let chatHistory = [];
@@ -2028,8 +2123,142 @@ function compartilharResposta(btn) {
   }
 }
 
+// === FOTO → TESTE DE BANCADA (Preenchimento automático) ===
+function detectarDadosBancada(resposta) {
+  const inicio = resposta.indexOf('<<<DADOS_BANCADA>>>');
+  const fim = resposta.indexOf('<<<FIM_DADOS_BANCADA>>>');
+  if (inicio === -1 || fim === -1 || fim <= inicio) return null;
+  const jsonStr = resposta.substring(inicio + '<<<DADOS_BANCADA>>>'.length, fim).trim();
+  try { return JSON.parse(jsonStr); } catch(e) { return null; }
+}
+
+function limparTagsDaBubble(bubble) {
+  const content = bubble.querySelector('.chat-bubble-content');
+  if (!content) return;
+  let html = content.innerHTML;
+  html = html.replace(/&lt;&lt;&lt;DADOS_BANCADA&gt;&gt;&gt;[\s\S]*?&lt;&lt;&lt;FIM_DADOS_BANCADA&gt;&gt;&gt;/g, '');
+  html = html.replace(/<<<DADOS_BANCADA>>>[\s\S]*?<<<FIM_DADOS_BANCADA>>>/g, '');
+  content.innerHTML = html.trim();
+}
+
+function mostrarBannerPreenchimento(dados, bubble) {
+  limparTagsDaBubble(bubble);
+  const campos = [
+    ['cod','Código Bosch'],['bancada','Bancada'],
+    ['resistenciaBobina','Resistência Bobina (Ω)'],['indutancia','Indutância (mH)'],
+    ['amperagem','Amperagem (mA)'],
+    ['ahGap','AH/Gap'],['mola','Mola (mm)'],['profBico','Prof. Bico (mm)'],
+    ['calcoML','Calço ML (mm)'],['fluxoPonteira','Fluxo Pont. (ml/min)'],['calcoTucho','Calço Tucho (mm)'],
+    ['pcVazao','PC Vazão (mm³)'],['pcTempo','PC Tempo (μs)'],
+    ['retVazao','Retorno (ml/min)'],
+    ['preVazao','Pré Vazão (mm³)'],['preTempo','Pré Tempo (μs)'],
+    ['mlVazao','ML Vazão (mm³)'],['mlTempo','ML Tempo (μs)'],
+    ['cpVazao','CP Vazão (mm³)'],['cpTempo','CP Tempo (μs)'],
+    ['codificacao','Codificação']
+  ];
+
+  let fieldsHtml = '';
+  for (const [key, label] of campos) {
+    const val = dados[key];
+    if (val) fieldsHtml += `<div>${label}: <span class="bfb-val">${val}</span></div>`;
+  }
+
+  const banner = document.createElement('div');
+  banner.className = 'bancada-fill-banner';
+  banner.innerHTML = `
+    <div class="bfb-title">📋 Dados extraídos da foto</div>
+    <div class="bfb-fields">${fieldsHtml}</div>
+    <div class="bfb-actions">
+      <button class="bfb-btn bfb-btn-ok" onclick="confirmarPreenchimentoBancada(this)">✓ Preencher e Revisar</button>
+      <button class="bfb-btn bfb-btn-cancel" onclick="this.closest('.bancada-fill-banner').remove()">✕ Cancelar</button>
+    </div>`;
+  banner._dadosBancada = dados;
+  bubble.appendChild(banner);
+  document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
+}
+
+async function confirmarPreenchimentoBancada(btn) {
+  if (!(await pedirSenha())) return;
+  const banner = btn.closest('.bancada-fill-banner');
+  const dados = banner._dadosBancada;
+  if (!dados) return;
+
+  const testeData = {
+    cod: dados.cod || '',
+    bancada: dados.bancada || '',
+    resistenciaBobina: dados.resistenciaBobina || '',
+    indutancia: dados.indutancia || '',
+    amperagem: dados.amperagem || '',
+    ahGap: dados.ahGap || '',
+    mola: dados.mola || '',
+    profBico: dados.profBico || '',
+    calcoML: dados.calcoML || '',
+    fluxoPonteira: dados.fluxoPonteira || '',
+    calcoTucho: dados.calcoTucho || '',
+    pcVazao: dados.pcVazao || '',
+    pcTempo: dados.pcTempo || '',
+    retVazao: dados.retVazao || '',
+    preVazao: dados.preVazao || '',
+    preTempo: dados.preTempo || '',
+    mlVazao: dados.mlVazao || '',
+    mlTempo: dados.mlTempo || '',
+    cpVazao: dados.cpVazao || '',
+    cpTempo: dados.cpTempo || '',
+    codificacao: dados.codificacao || '',
+    hora: new Date().toLocaleString('pt-BR')
+  };
+
+  if (!testeData.cod) { showToast('Código Bosch não identificado na foto'); return; }
+
+  await salvarTesteStorage(testeData);
+  adicionarCardTeste(testeData);
+
+  let msg = `TESTE DE BANCADA SOLENOIDE:\nCódigo Bosch: ${testeData.cod}\n`;
+  if (testeData.bancada) msg += `Bancada: ${testeData.bancada}\n`;
+  const camposTxt = [
+    ['resistenciaBobina','Resistência da Bobina','Ω'],['indutancia','Indutância','mH'],
+    ['amperagem','Amperagem c/ Carga','mA'],
+    ['ahGap','AH/Gap',''],['mola','Mola','mm'],['profBico','Profundidade Bico','mm'],
+    ['calcoML','Calço M. Lenta','mm'],['fluxoPonteira','Fluxo Ponteira @4bar','ml/min'],
+    ['calcoTucho','Calço do Tucho','mm']
+  ];
+  camposTxt.forEach(([k, label, unit]) => {
+    if (testeData[k]) msg += `${label}: ${testeData[k]}${unit ? ' ' + unit : ''}\n`;
+  });
+  const testesTxt = [
+    ['PLENA CARGA',[['pcVazao','Vazão','mm³/inj'],['pcTempo','Tempo Resposta','μs']]],
+    ['RETORNO',[['retVazao','Vazão','ml/min']]],
+    ['PRÉ-INJEÇÃO',[['preVazao','Vazão','mm³/inj'],['preTempo','Tempo Resposta','μs']]],
+    ['MARCHA LENTA',[['mlVazao','Vazão','mm³/inj'],['mlTempo','Tempo Resposta','μs']]],
+    ['CARGA PARCIAL',[['cpVazao','Vazão','mm³/inj'],['cpTempo','Tempo Resposta','μs']]]
+  ];
+  testesTxt.forEach(([nome, fields]) => {
+    const vals = fields.map(([k,l,u]) => [l, testeData[k], u]).filter(([_,v]) => v);
+    if (vals.length) { msg += `--- ${nome} ---\n`; vals.forEach(([l,v,u]) => msg += `  ${l}: ${v} ${u}\n`); }
+  });
+  if (testeData.codificacao) msg += `Codificação: ${testeData.codificacao}\n`;
+  if (typeof sendPrompt === 'function') sendPrompt(msg);
+
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(s => s.classList.remove('active'));
+  const tabBancada = document.querySelector('.tab[onclick*="bancada"]');
+  if (tabBancada) tabBancada.classList.add('active');
+  const secBancada = document.getElementById('bancada');
+  if (secBancada) secBancada.classList.add('active');
+
+  const listaTestes = document.getElementById('lista-testes');
+  if (listaTestes && listaTestes.lastElementChild) {
+    listaTestes.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  banner.innerHTML = '<div class="bfb-title" style="color:var(--success)">✓ Teste #' + testeData.numTeste + ' salvo com sucesso!<br><span style="font-size:12px;color:var(--text2);font-weight:400">Dados gravados no sistema</span></div>';
+  setTimeout(() => banner.remove(), 5000);
+  showToast('✓ Teste #' + testeData.numTeste + ' salvo!');
+}
+
 // === MEMÓRIA DO CHAT (Aprendizados persistentes) ===
 async function salvarAprendizado(btn) {
+  if (!(await pedirSenha())) return;
   if (!artDB) { showToast('Banco de dados não disponível'); return; }
   const bubble = btn.closest('.chat-bubble');
   const conteudo = bubble.querySelector('.chat-bubble-content');
@@ -2423,6 +2652,12 @@ async function enviarChat() {
 
     chatHistory.push({ role: 'assistant', text: resposta });
 
+    // Detectar dados de bancada extraídos da foto (fluxo GRAVAR)
+    const dadosBancada = detectarDadosBancada(resposta);
+    if (dadosBancada) {
+      mostrarBannerPreenchimento(dadosBancada, typingBubble);
+    }
+
   } catch(e) {
     typingBubble.querySelector('.chat-bubble-content').innerHTML = '⚠️ Erro ao processar. Tente novamente.';
     typingBubble.classList.remove('typing');
@@ -2579,8 +2814,9 @@ function repetirCalcos(n) {
   }
 }
 
-function salvarRegulagem() {
+async function salvarRegulagem() {
   if (!isOwner) { showStatus('status-regulagem', 'error', 'Modo visualização — sem permissão para salvar'); return; }
+  if (!(await pedirSenha())) return;
   const cod = getVal('reg-cod');
   if (!cod) { showStatus('status-regulagem', 'error', 'Preencha o Código Bosch'); return; }
 
