@@ -148,6 +148,19 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 .bancada-fill-banner .bfb-btn-cancel{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
 .bancada-fill-banner .bfb-btn-cancel:hover{border-color:var(--danger);color:var(--danger)}
 
+/* MODAL SENHA */
+.senha-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:center;justify-content:center;animation:fadeInBanner .2s ease}
+.senha-modal{background:var(--surface);border:1px solid var(--accent);border-radius:16px;padding:28px 24px;width:90%;max-width:340px;text-align:center}
+.senha-modal h3{font-size:16px;font-weight:700;color:var(--accent);margin-bottom:4px}
+.senha-modal p{font-size:12px;color:var(--text2);margin-bottom:16px}
+.senha-modal input{width:100%;padding:14px;font-size:18px;letter-spacing:4px;text-align:center;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-weight:700}
+.senha-modal input:focus{outline:none;border-color:var(--accent)}
+.senha-modal .senha-erro{color:var(--danger);font-size:12px;font-weight:600;margin-top:8px;display:none}
+.senha-modal .senha-btns{display:flex;gap:8px;margin-top:14px}
+.senha-modal .senha-btns button{flex:1;padding:12px;border-radius:var(--radius);font-size:13px;font-weight:600;cursor:pointer;border:none}
+.senha-modal .btn-ok{background:var(--accent);color:#fff}
+.senha-modal .btn-cancel{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+
 /* CONSULTA */
 .search-box{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .search-box input{flex:1;min-width:0;font-size:20px;padding:14px 16px;letter-spacing:1.5px;font-weight:600}
@@ -707,6 +720,51 @@ function showStatus(id, type, msg) {
 
 function getVal(id) { return document.getElementById(id).value.trim(); }
 
+const SENHA_MESTRE = '20402040';
+const SENHA_GRAVACAO = '29032008';
+let senhaLiberada = false;
+
+function pedirSenha() {
+  return new Promise((resolve) => {
+    if (senhaLiberada) { resolve(true); return; }
+    const overlay = document.createElement('div');
+    overlay.className = 'senha-overlay';
+    overlay.innerHTML = `
+      <div class="senha-modal">
+        <h3>🔐 Senha Necessária</h3>
+        <p>Digite a senha para gravar dados no sistema</p>
+        <input type="password" id="senha-input" inputmode="numeric" placeholder="••••••••" maxlength="20" autocomplete="off">
+        <div class="senha-erro" id="senha-erro">Senha incorreta</div>
+        <div class="senha-btns">
+          <button class="btn-cancel" id="senha-cancelar">Cancelar</button>
+          <button class="btn-ok" id="senha-confirmar">Confirmar</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const inp = overlay.querySelector('#senha-input');
+    const erro = overlay.querySelector('#senha-erro');
+    setTimeout(() => inp.focus(), 100);
+    function verificar() {
+      if (inp.value === SENHA_MESTRE) {
+        senhaLiberada = true;
+        overlay.remove();
+        resolve(true);
+      } else if (inp.value === SENHA_GRAVACAO) {
+        overlay.remove();
+        resolve(true);
+      } else {
+        erro.style.display = 'block';
+        inp.value = '';
+        inp.focus();
+      }
+    }
+    overlay.querySelector('#senha-confirmar').onclick = verificar;
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') verificar(); });
+    overlay.querySelector('#senha-cancelar').onclick = () => { overlay.remove(); resolve(false); };
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) { overlay.remove(); resolve(false); } });
+  });
+}
+
 function limparCadastro() {
   ['cod-bosch','veiculo','motor','ponteira','disco-ponteira'].forEach(id => document.getElementById(id).value = '');
   showToast('Formulário limpo');
@@ -720,8 +778,9 @@ function limparBancada() {
   showToast('Formulário limpo');
 }
 
-function cadastrar() {
+async function cadastrar() {
   if (!isOwner) { showStatus('status-cadastro', 'error', 'Modo visualização — sem permissão para cadastrar'); return; }
+  if (!(await pedirSenha())) return;
   const cod = getVal('cod-bosch');
   if (!cod) {
     showStatus('status-cadastro', 'error', 'Preencha o Código Bosch');
@@ -1056,6 +1115,7 @@ async function carregarCadastros() {
 
 async function salvarBancada() {
   if (!isOwner) { showStatus('status-bancada', 'error', 'Modo visualização — sem permissão para salvar'); return; }
+  if (!(await pedirSenha())) return;
   const cod = getVal('bancada-cod');
   if (!cod) {
     showStatus('status-bancada', 'error', 'Preencha o Código Bosch do injetor');
@@ -2028,6 +2088,7 @@ function adicionarBubble(tipo, texto) {
 
 // === MEMÓRIA DO CHAT (Aprendizados persistentes) ===
 async function salvarAprendizado(btn) {
+  if (!(await pedirSenha())) return;
   if (!artDB) { showToast('Banco de dados não disponível'); return; }
   const bubble = btn.closest('.chat-bubble');
   const conteudo = bubble.querySelector('.chat-bubble-content');
@@ -2157,6 +2218,7 @@ function mostrarBannerPreenchimento(dados, bubble) {
 }
 
 async function confirmarPreenchimentoBancada(btn) {
+  if (!(await pedirSenha())) return;
   const banner = btn.closest('.bancada-fill-banner');
   const dados = banner._dadosBancada;
   if (!dados) return;
@@ -2753,8 +2815,9 @@ function repetirCalcos(n) {
   }
 }
 
-function salvarRegulagem() {
+async function salvarRegulagem() {
   if (!isOwner) { showStatus('status-regulagem', 'error', 'Modo visualização — sem permissão para salvar'); return; }
+  if (!(await pedirSenha())) return;
   const cod = getVal('reg-cod');
   if (!cod) { showStatus('status-regulagem', 'error', 'Preencha o Código Bosch'); return; }
 
