@@ -263,6 +263,21 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 .verif-faixa-row{display:grid;grid-template-columns:1fr 70px 70px 70px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}
 .verif-faixa-row:first-child{font-weight:600;color:var(--accent);border-bottom:2px solid var(--border)}
 .verif-faixa-input{background:var(--input-bg);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:6px 8px;font-size:12px;text-align:center;width:100%}
+/* === GUIA DE MEDIÇÃO === */
+label[data-guia]{cursor:pointer;text-decoration:underline dotted rgba(45,122,246,0.5);text-underline-offset:3px;position:relative}
+label[data-guia]::after{content:'?';display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--accent);color:#fff;font-size:10px;font-weight:700;margin-left:5px;vertical-align:middle;flex-shrink:0}
+.guia-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s}
+.guia-overlay.show{opacity:1;pointer-events:auto}
+.guia-box{background:var(--surface);border-radius:16px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;border:1px solid var(--border)}
+.guia-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1;border-radius:16px 16px 0 0}
+.guia-header h3{font-size:16px;font-weight:700;color:var(--accent);margin:0}
+.guia-close{background:none;border:none;color:var(--text2);font-size:24px;cursor:pointer;padding:0 4px;line-height:1}
+.guia-body{padding:20px}
+.guia-body svg{width:100%;height:auto;margin-bottom:16px;border-radius:10px;background:var(--surface2)}
+.guia-body .guia-passos{list-style:none;padding:0;margin:0}
+.guia-body .guia-passos li{position:relative;padding:8px 0 8px 32px;font-size:13px;color:var(--text);line-height:1.5;border-bottom:1px solid rgba(255,255,255,0.05)}
+.guia-body .guia-passos li::before{content:attr(data-n);position:absolute;left:0;top:8px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.guia-body .guia-dica{margin-top:14px;padding:10px 14px;background:rgba(45,122,246,0.1);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;font-size:12px;color:var(--text2);line-height:1.5}
 </style>
 </head>
 <body>
@@ -391,21 +406,21 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
   <div class="section-title">Valores Elétricos</div>
   <div class="row">
     <div class="field">
-      <label>Capacitância (μF)</label>
+      <label data-guia="capacitancia">Capacitância (μF)</label>
       <input type="text" id="capacitancia" placeholder="ex: 3.5" inputmode="decimal">
     </div>
     <div class="field">
-      <label>Resistência (kΩ)</label>
+      <label data-guia="resistencia">Resistência (kΩ)</label>
       <input type="text" id="resistencia" placeholder="ex: 176" inputmode="decimal">
     </div>
   </div>
   <div class="row">
     <div class="field">
-      <label>Amperagem com Carga (mA)</label>
+      <label data-guia="amperagem">Amperagem com Carga (mA)</label>
       <input type="text" id="amperagem-carga" placeholder="ex: 20.5" inputmode="decimal">
     </div>
     <div class="field">
-      <label>Cap. Desmontado (μF)</label>
+      <label data-guia="capDesmontado">Cap. Desmontado (μF)</label>
       <input type="text" id="cap-desmontado" placeholder="ex: 2.45" inputmode="decimal">
     </div>
   </div>
@@ -413,31 +428,31 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
   <div class="section-title">Regulagem Mecânica</div>
   <div class="row">
     <div class="field">
-      <label>AH / Gap</label>
+      <label data-guia="ahGap">AH / Gap</label>
       <input type="text" id="ah-gap" placeholder="ex: 0.050" inputmode="decimal">
     </div>
     <div class="field">
-      <label>Mola (mm)</label>
+      <label data-guia="mola">Mola (mm)</label>
       <input type="text" id="mola" placeholder="ex: 44.5" inputmode="decimal">
     </div>
   </div>
   <div class="row">
     <div class="field">
-      <label>Profundidade do Bico (mm)</label>
+      <label data-guia="profBico">Profundidade do Bico (mm)</label>
       <input type="text" id="prof-bico" placeholder="ex: 1.200" inputmode="decimal">
     </div>
     <div class="field">
-      <label>Calço de Marcha Lenta (mm)</label>
+      <label data-guia="calcoML">Calço de Marcha Lenta (mm)</label>
       <input type="text" id="arruela" placeholder="ex: 1.50" inputmode="decimal">
     </div>
   </div>
   <div class="row">
     <div class="field">
-      <label>Fluxo de Ponteira (ml/min @4bar)</label>
+      <label data-guia="fluxoPonteira">Fluxo de Ponteira (ml/min @4bar)</label>
       <input type="text" id="fluxo-ponteira" placeholder="ex: 450" inputmode="decimal">
     </div>
     <div class="field">
-      <label>Calço do Tucho (mm)</label>
+      <label data-guia="calcoTucho">Calço do Tucho (mm)</label>
       <input type="text" id="calco-tucho" placeholder="ex: 1.20" inputmode="decimal">
     </div>
   </div>
@@ -697,7 +712,303 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 
 <div class="toast" id="toast"></div>
 
+<!-- MODAL GUIA DE MEDIÇÃO -->
+<div class="guia-overlay" id="guia-overlay" onclick="if(event.target===this)fecharGuia()">
+  <div class="guia-box">
+    <div class="guia-header">
+      <h3 id="guia-titulo"></h3>
+      <button class="guia-close" onclick="fecharGuia()">&times;</button>
+    </div>
+    <div class="guia-body" id="guia-body"></div>
+  </div>
+</div>
+
 <script>
+// === GUIAS DE MEDIÇÃO ===
+const GUIAS = {
+  capacitancia: {
+    titulo: 'Como Medir — Capacitância do Stack Piezo',
+    svg: `<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="360" height="200" rx="10" fill="#1a1a2e"/>
+      <rect x="140" y="30" width="80" height="140" rx="6" fill="#2a2a4a" stroke="#2d7af6" stroke-width="2"/>
+      <text x="180" y="80" text-anchor="middle" fill="#aaa" font-size="9">INJETOR</text>
+      <text x="180" y="95" text-anchor="middle" fill="#2d7af6" font-size="8" font-weight="700">PIEZO</text>
+      <rect x="150" y="105" width="60" height="30" rx="3" fill="#1a2a4a" stroke="#60a5fa" stroke-width="1.5"/>
+      <text x="180" y="124" text-anchor="middle" fill="#60a5fa" font-size="7">STACK PIEZO</text>
+      <circle cx="180" cy="50" r="8" fill="none" stroke="#f59e0b" stroke-width="2"/>
+      <text x="180" y="54" text-anchor="middle" fill="#f59e0b" font-size="8">+</text>
+      <circle cx="180" cy="155" r="8" fill="none" stroke="#3b82f6" stroke-width="2"/>
+      <text x="180" y="159" text-anchor="middle" fill="#3b82f6" font-size="8">−</text>
+      <rect x="20" y="55" width="80" height="80" rx="8" fill="#1e2a3e" stroke="#2d7af6" stroke-width="2"/>
+      <text x="60" y="82" text-anchor="middle" fill="#2d7af6" font-size="12" font-weight="700">μF</text>
+      <text x="60" y="100" text-anchor="middle" fill="#60a5fa" font-size="9">3.5 μF</text>
+      <text x="60" y="122" text-anchor="middle" fill="#888" font-size="7">CAPACÍMETRO</text>
+      <line x1="100" y1="75" x2="172" y2="50" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4"/>
+      <line x1="100" y1="115" x2="172" y2="155" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4"/>
+      <text x="290" y="50" text-anchor="middle" fill="#2d7af6" font-size="11" font-weight="700">ESCALA: μF</text>
+      <text x="290" y="70" text-anchor="middle" fill="#aaa" font-size="9">Pinos do conector</text>
+      <text x="290" y="85" text-anchor="middle" fill="#aaa" font-size="9">elétrico do injetor</text>
+      <text x="290" y="110" text-anchor="middle" fill="#f59e0b" font-size="9">Injetor MONTADO</text>
+    </svg>`,
+    passos: [
+      'Desconecte o chicote elétrico do injetor',
+      'Coloque o multímetro/capacímetro na escala de μF (microfarads)',
+      'Conecte as pontas de prova nos dois pinos do conector do injetor',
+      'Leia o valor — faixa típica CRI3: 2.5 a 5.0 μF',
+    ],
+    dica: 'Meça com o injetor MONTADO e em temperatura ambiente (~20°C). A capacitância revela a saúde do cristal piezoelétrico.'
+  },
+  resistencia: {
+    titulo: 'Como Medir — Resistência de Isolamento',
+    svg: `<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="360" height="200" rx="10" fill="#1a1a2e"/>
+      <rect x="140" y="30" width="80" height="140" rx="6" fill="#2a2a4a" stroke="#2d7af6" stroke-width="2"/>
+      <text x="180" y="95" text-anchor="middle" fill="#aaa" font-size="10">INJETOR</text>
+      <text x="180" y="110" text-anchor="middle" fill="#666" font-size="8">corpo</text>
+      <circle cx="180" cy="55" r="8" fill="none" stroke="#f59e0b" stroke-width="2"/>
+      <text x="180" y="59" text-anchor="middle" fill="#f59e0b" font-size="8">pin</text>
+      <rect x="20" y="55" width="80" height="80" rx="8" fill="#1e2a3e" stroke="#2d7af6" stroke-width="2"/>
+      <text x="60" y="85" text-anchor="middle" fill="#2d7af6" font-size="10" font-weight="700">kΩ/MΩ</text>
+      <text x="60" y="103" text-anchor="middle" fill="#60a5fa" font-size="9">≥ 100 kΩ</text>
+      <line x1="100" y1="75" x2="172" y2="55" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4"/>
+      <line x1="100" y1="115" x2="140" y2="140" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4"/>
+      <text x="125" y="155" fill="#3b82f6" font-size="8">corpo metálico</text>
+      <text x="290" y="100" text-anchor="middle" fill="#2d7af6" font-size="10" font-weight="700">Pino → Corpo</text>
+    </svg>`,
+    passos: [
+      'Coloque o multímetro na escala kΩ ou MΩ',
+      'Uma ponta de prova no pino do conector elétrico',
+      'Outra ponta de prova no corpo metálico do injetor',
+      'Valor deve ser superior a 100 kΩ (indica bom isolamento)',
+    ],
+    dica: 'Valor baixo indica falha de isolamento do stack piezo — pode causar mau funcionamento da injeção.'
+  },
+  amperagem: {
+    titulo: 'Como Medir — Amperagem com Carga',
+    svg: `<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="360" height="200" rx="10" fill="#1a1a2e"/>
+      <rect x="150" y="40" width="60" height="120" rx="6" fill="#2a2a4a" stroke="#2d7af6" stroke-width="2"/>
+      <text x="180" y="105" text-anchor="middle" fill="#aaa" font-size="9">INJETOR</text>
+      <rect x="260" y="50" width="70" height="100" rx="8" fill="#1a2a3e" stroke="#2d7af6" stroke-width="2"/>
+      <text x="295" y="90" text-anchor="middle" fill="#2d7af6" font-size="9" font-weight="700">BANCADA</text>
+      <text x="295" y="105" text-anchor="middle" fill="#888" font-size="8">acionando</text>
+      <rect x="20" y="60" width="70" height="80" rx="8" fill="#1e3a2e" stroke="#22c55e" stroke-width="2"/>
+      <text x="55" y="88" text-anchor="middle" fill="#22c55e" font-size="10" font-weight="700">mA</text>
+      <text x="55" y="108" text-anchor="middle" fill="#66d9a0" font-size="9">~20 mA</text>
+      <text x="55" y="125" text-anchor="middle" fill="#888" font-size="7">ALICATE</text>
+      <line x1="210" y1="70" x2="260" y2="70" stroke="#f59e0b" stroke-width="2"/>
+      <line x1="210" y1="130" x2="260" y2="130" stroke="#3b82f6" stroke-width="2"/>
+      <path d="M90 100 L130 100" stroke="#22c55e" stroke-width="3" stroke-dasharray="6"/>
+    </svg>`,
+    passos: [
+      'Conecte o injetor na bancada de teste',
+      'Use um alicate amperímetro no fio de alimentação',
+      'Acione o injetor pela bancada',
+      'Leia o pico de corrente em mA no display',
+    ],
+    dica: 'A corrente piezo é diferente da solenoide — o pico inicial carrega o cristal. Valores anormais indicam stack degradado.'
+  },
+  capDesmontado: {
+    titulo: 'Como Medir — Capacitância Desmontado',
+    svg: `<svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">
+      <rect width="360" height="220" rx="10" fill="#1a1a2e"/>
+      <rect x="130" y="20" width="100" height="80" rx="6" fill="#2a2a4a" stroke="#2d7af6" stroke-width="2"/>
+      <text x="180" y="50" text-anchor="middle" fill="#aaa" font-size="9">CORPO SUPERIOR</text>
+      <text x="180" y="65" text-anchor="middle" fill="#2d7af6" font-size="8" font-weight="700">+ STACK PIEZO</text>
+      <rect x="145" y="70" width="70" height="20" rx="3" fill="#1a2a4a" stroke="#60a5fa" stroke-width="1.5"/>
+      <text x="180" y="84" text-anchor="middle" fill="#60a5fa" font-size="7">STACK</text>
+      <rect x="130" y="120" width="100" height="80" rx="6" fill="#2a2a4a" stroke="#666" stroke-width="2" stroke-dasharray="4"/>
+      <text x="180" y="155" text-anchor="middle" fill="#666" font-size="9">CORPO INFERIOR</text>
+      <text x="180" y="170" text-anchor="middle" fill="#888" font-size="7">(separado)</text>
+      <text x="180" y="112" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="700">DESMONTADO</text>
+      <rect x="20" y="30" width="80" height="70" rx="8" fill="#1e2a3e" stroke="#2d7af6" stroke-width="2"/>
+      <text x="60" y="55" text-anchor="middle" fill="#2d7af6" font-size="12" font-weight="700">μF</text>
+      <text x="60" y="73" text-anchor="middle" fill="#60a5fa" font-size="9">2.45 μF</text>
+      <text x="60" y="88" text-anchor="middle" fill="#888" font-size="7">CAPACÍMETRO</text>
+      <line x1="100" y1="50" x2="130" y2="40" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4"/>
+      <line x1="100" y1="80" x2="130" y2="80" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4"/>
+      <text x="290" y="50" text-anchor="middle" fill="#2d7af6" font-size="10" font-weight="700">SEM o corpo</text>
+      <text x="290" y="68" text-anchor="middle" fill="#2d7af6" font-size="10" font-weight="700">inferior</text>
+      <text x="290" y="100" text-anchor="middle" fill="#aaa" font-size="8">Mostra impacto do</text>
+      <text x="290" y="115" text-anchor="middle" fill="#aaa" font-size="8">calço do tucho na</text>
+      <text x="290" y="130" text-anchor="middle" fill="#aaa" font-size="8">capacitância</text>
+    </svg>`,
+    passos: [
+      'Desmonte o injetor — separe o corpo superior (com o stack piezo) do corpo inferior',
+      'Meça a capacitância nos pinos do conector, apenas com o corpo superior',
+      'Compare com a capacitância medida com o injetor montado',
+      'A diferença revela o impacto mecânico do calço do tucho sobre o stack',
+    ],
+    dica: 'Comparando Cap. Montado vs Desmontado, você identifica se o calço do tucho está pressionando demais ou de menos o stack piezo. Diferença grande = calço inadequado.'
+  },
+  ahGap: {
+    titulo: 'Como Medir — AH / Gap (Altura de Ajuste)',
+    svg: `<svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">
+      <rect width="360" height="220" rx="10" fill="#1a1a2e"/>
+      <rect x="130" y="20" width="100" height="180" rx="4" fill="#2a2a4a" stroke="#2d7af6" stroke-width="2"/>
+      <text x="180" y="40" text-anchor="middle" fill="#888" font-size="8">CORPO INJETOR</text>
+      <rect x="150" y="55" width="60" height="25" rx="3" fill="#1a2a4a" stroke="#60a5fa" stroke-width="1.5"/>
+      <text x="180" y="72" text-anchor="middle" fill="#60a5fa" font-size="7">STACK PIEZO</text>
+      <rect x="160" y="85" width="40" height="55" rx="2" fill="#444" stroke="#888" stroke-width="1"/>
+      <text x="180" y="115" text-anchor="middle" fill="#bbb" font-size="7">AMPLIFICADOR</text>
+      <rect x="155" y="140" width="50" height="12" rx="1" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="3"/>
+      <text x="180" y="149" text-anchor="middle" fill="#22c55e" font-size="7" font-weight="700">GAP</text>
+      <rect x="145" y="152" width="70" height="20" rx="2" fill="#555" stroke="#888" stroke-width="1"/>
+      <text x="180" y="166" text-anchor="middle" fill="#bbb" font-size="8">SEDE</text>
+      <line x1="120" y1="140" x2="120" y2="152" stroke="#f59e0b" stroke-width="2"/>
+      <line x1="115" y1="140" x2="125" y2="140" stroke="#f59e0b" stroke-width="2"/>
+      <line x1="115" y1="152" x2="125" y2="152" stroke="#f59e0b" stroke-width="2"/>
+      <rect x="250" y="60" width="90" height="70" rx="8" fill="#1e3a2e" stroke="#22c55e" stroke-width="2"/>
+      <text x="295" y="85" text-anchor="middle" fill="#22c55e" font-size="9" font-weight="700">RELÓGIO</text>
+      <text x="295" y="100" text-anchor="middle" fill="#22c55e" font-size="9" font-weight="700">COMPARADOR</text>
+      <text x="295" y="118" text-anchor="middle" fill="#66d9a0" font-size="9">0.050 mm</text>
+      <line x1="250" y1="95" x2="230" y2="146" stroke="#22c55e" stroke-width="2" stroke-dasharray="4"/>
+      <circle cx="228" cy="146" r="4" fill="#22c55e"/>
+      <text x="295" y="200" text-anchor="middle" fill="#2d7af6" font-size="10" font-weight="700">AH = Air Height</text>
+    </svg>`,
+    passos: [
+      'Remova o corpo do atuador piezo (parte superior)',
+      'Posicione o relógio comparador na parte superior',
+      'Zere o relógio com o amplificador em repouso na sede',
+      'Pressione o amplificador para baixo até encostar no batente',
+      'O deslocamento lido é o GAP (Air Height)',
+      'O gap define o curso do amplificador hidráulico',
+    ],
+    dica: 'No piezo, o GAP controla o curso do amplificador hidráulico que multiplica o movimento do stack. Gap maior = maior volume de injeção.'
+  },
+  mola: {
+    titulo: 'Como Medir — Mola do Injetor',
+    svg: `<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="360" height="200" rx="10" fill="#1a1a2e"/>
+      <rect x="130" y="30" width="100" height="140" rx="4" fill="#2a2a4a" stroke="#2d7af6" stroke-width="2"/>
+      <path d="M165 55 L195 65 L165 75 L195 85 L165 95 L195 105 L165 115 L195 125" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+      <text x="180" y="145" text-anchor="middle" fill="#888" font-size="8">MOLA INTERNA</text>
+      <rect x="250" y="50" width="85" height="65" rx="8" fill="#1a2a3e" stroke="#2d7af6" stroke-width="2"/>
+      <text x="292" y="75" text-anchor="middle" fill="#2d7af6" font-size="10" font-weight="700">PAQUÍMETRO</text>
+      <text x="292" y="95" text-anchor="middle" fill="#60a5fa" font-size="9">44.5 mm</text>
+      <text x="292" y="140" text-anchor="middle" fill="#aaa" font-size="8">Comprimento livre</text>
+      <text x="292" y="155" text-anchor="middle" fill="#aaa" font-size="8">da mola (sem carga)</text>
+    </svg>`,
+    passos: [
+      'Desmonte o injetor e retire a mola interna',
+      'Posicione a mola sobre uma superfície plana',
+      'Meça o comprimento livre (sem compressão) com um paquímetro',
+      'Compare com a especificação do fabricante',
+    ],
+    dica: 'A mola controla a pressão de abertura da agulha. Uma mola fraca reduz a pressão de abertura.'
+  },
+  profBico: {
+    titulo: 'Como Medir — Profundidade do Bico',
+    svg: `<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="360" height="200" rx="10" fill="#1a1a2e"/>
+      <rect x="130" y="20" width="100" height="160" rx="4" fill="#2a2a4a" stroke="#2d7af6" stroke-width="2"/>
+      <polygon points="170,155 190,155 185,180 175,180" fill="#555" stroke="#888"/>
+      <text x="180" y="170" text-anchor="middle" fill="#bbb" font-size="7">PONTEIRA</text>
+      <line x1="115" y1="155" x2="115" y2="180" stroke="#22c55e" stroke-width="2"/>
+      <line x1="110" y1="155" x2="120" y2="155" stroke="#22c55e" stroke-width="2"/>
+      <line x1="110" y1="180" x2="120" y2="180" stroke="#22c55e" stroke-width="2"/>
+      <rect x="250" y="60" width="85" height="65" rx="8" fill="#1e3a2e" stroke="#22c55e" stroke-width="2"/>
+      <text x="292" y="80" text-anchor="middle" fill="#22c55e" font-size="9" font-weight="700">MICRÔMETRO</text>
+      <text x="292" y="95" text-anchor="middle" fill="#22c55e" font-size="9" font-weight="700">DE PROFUND.</text>
+      <text x="292" y="115" text-anchor="middle" fill="#66d9a0" font-size="9">1.200 mm</text>
+    </svg>`,
+    passos: [
+      'Monte a ponteira (nozzle) no corpo do injetor',
+      'Posicione o micrômetro de profundidade na face do corpo',
+      'Meça a distância da face até a ponta da agulha/bico',
+      'O valor determina a protusão (quanto a agulha avança)',
+    ],
+    dica: 'A profundidade do bico afeta o padrão de spray. Valores fora da especificação causam atomização irregular.'
+  },
+  calcoML: {
+    titulo: 'Como Medir — Calço de Marcha Lenta',
+    svg: `<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="360" height="200" rx="10" fill="#1a1a2e"/>
+      <ellipse cx="180" cy="100" rx="50" ry="10" fill="#666" stroke="#f59e0b" stroke-width="2"/>
+      <text x="180" y="104" text-anchor="middle" fill="#1a1a2e" font-size="8" font-weight="700">CALÇO</text>
+      <line x1="240" y1="92" x2="240" y2="108" stroke="#22c55e" stroke-width="2"/>
+      <line x1="235" y1="92" x2="245" y2="92" stroke="#22c55e" stroke-width="2"/>
+      <line x1="235" y1="108" x2="245" y2="108" stroke="#22c55e" stroke-width="2"/>
+      <rect x="260" y="65" width="80" height="70" rx="8" fill="#1e3a2e" stroke="#22c55e" stroke-width="2"/>
+      <text x="300" y="90" text-anchor="middle" fill="#22c55e" font-size="10" font-weight="700">MICRÔMETRO</text>
+      <text x="300" y="108" text-anchor="middle" fill="#66d9a0" font-size="9">1.50 mm</text>
+      <text x="180" y="140" text-anchor="middle" fill="#aaa" font-size="9">Medir espessura com micrômetro</text>
+      <text x="180" y="158" text-anchor="middle" fill="#2d7af6" font-size="10" font-weight="700">Ajusta vazão de Marcha Lenta</text>
+    </svg>`,
+    passos: [
+      'Retire o calço de marcha lenta do injetor',
+      'Meça a espessura do calço com micrômetro (precisão 0.01 mm)',
+      'Compare com o valor de referência nos testes aprovados',
+      'Troque por calço mais grosso ou mais fino conforme necessário',
+    ],
+    dica: 'Calço mais grosso reduz o curso → menor vazão em marcha lenta. Calço mais fino aumenta o curso → maior vazão.'
+  },
+  fluxoPonteira: {
+    titulo: 'Como Medir — Fluxo de Ponteira',
+    svg: `<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="360" height="200" rx="10" fill="#1a1a2e"/>
+      <polygon points="150,40 210,40 200,90 160,90" fill="#2a2a4a" stroke="#2d7af6" stroke-width="2"/>
+      <text x="180" y="70" text-anchor="middle" fill="#aaa" font-size="9">PONTEIRA</text>
+      <line x1="175" y1="90" x2="165" y2="140" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4"/>
+      <line x1="180" y1="90" x2="180" y2="145" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4"/>
+      <line x1="185" y1="90" x2="195" y2="140" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4"/>
+      <rect x="145" y="145" width="70" height="40" rx="4" fill="none" stroke="#3b82f6" stroke-width="2"/>
+      <text x="180" y="170" text-anchor="middle" fill="#3b82f6" font-size="8">ml/min</text>
+      <rect x="260" y="40" width="80" height="50" rx="8" fill="#2a1a1a" stroke="#ef4444" stroke-width="2"/>
+      <text x="300" y="60" text-anchor="middle" fill="#ef4444" font-size="9" font-weight="700">PRESSÃO</text>
+      <text x="300" y="78" text-anchor="middle" fill="#fca5a5" font-size="10">4 bar</text>
+      <text x="300" y="130" text-anchor="middle" fill="#aaa" font-size="8">Teste a 4 bar</text>
+      <text x="300" y="145" text-anchor="middle" fill="#aaa" font-size="8">por 1 minuto</text>
+    </svg>`,
+    passos: [
+      'Monte a ponteira (nozzle) no equipamento de fluxo',
+      'Aplique pressão de 4 bar de fluido de teste',
+      'Colete o fluido por 1 minuto em proveta graduada',
+      'O volume coletado (ml) é o fluxo de ponteira em ml/min',
+    ],
+    dica: 'O fluxo de ponteira determina o padrão de atomização. Ponteiras com fluxo muito alto ou baixo devem ser substituídas.'
+  },
+  calcoTucho: {
+    titulo: 'Como Medir — Calço do Tucho',
+    svg: `<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="360" height="200" rx="10" fill="#1a1a2e"/>
+      <ellipse cx="180" cy="100" rx="45" ry="10" fill="#777" stroke="#f59e0b" stroke-width="2"/>
+      <text x="180" y="104" text-anchor="middle" fill="#1a1a2e" font-size="8" font-weight="700">CALÇO TUCHO</text>
+      <rect x="260" y="65" width="80" height="70" rx="8" fill="#1e3a2e" stroke="#22c55e" stroke-width="2"/>
+      <text x="300" y="90" text-anchor="middle" fill="#22c55e" font-size="10" font-weight="700">MICRÔMETRO</text>
+      <text x="300" y="108" text-anchor="middle" fill="#66d9a0" font-size="9">1.20 mm</text>
+      <text x="180" y="140" text-anchor="middle" fill="#aaa" font-size="9">Localizado entre tucho e stack piezo</text>
+      <text x="180" y="158" text-anchor="middle" fill="#2d7af6" font-size="10" font-weight="700">Ajusta pré-carga do stack</text>
+    </svg>`,
+    passos: [
+      'Retire o calço do tucho (entre o tucho e o stack piezo)',
+      'Meça a espessura com micrômetro (precisão 0.01 mm)',
+      'Compare com os valores dos testes aprovados',
+      'Ajuste conforme necessário para corrigir capacitância e vazão',
+    ],
+    dica: 'No piezo, o calço do tucho afeta diretamente a pré-carga do stack piezoelétrico, alterando capacitância e comportamento de injeção.'
+  }
+};
+
+function abrirGuia(chave) {
+  const g = GUIAS[chave];
+  if (!g) return;
+  document.getElementById('guia-titulo').textContent = g.titulo;
+  let html = g.svg;
+  html += '<ul class="guia-passos">';
+  g.passos.forEach((p, i) => { html += '<li data-n="' + (i+1) + '">' + p + '</li>'; });
+  html += '</ul>';
+  if (g.dica) html += '<div class="guia-dica">💡 ' + g.dica + '</div>';
+  document.getElementById('guia-body').innerHTML = html;
+  document.getElementById('guia-overlay').classList.add('show');
+}
+function fecharGuia() {
+  document.getElementById('guia-overlay').classList.remove('show');
+}
+document.addEventListener('click', function(e) {
+  const lbl = e.target.closest('label[data-guia]');
+  if (lbl) { e.preventDefault(); abrirGuia(lbl.dataset.guia); }
+});
 // Tabs
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
